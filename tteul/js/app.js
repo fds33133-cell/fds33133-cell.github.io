@@ -6,6 +6,7 @@ import { loadState } from './assets.js';
 import { sfx, isMuted, setMuted } from './sound.js';
 import * as T from './travel.js';
 import * as DB from './store.js';
+import * as BK from './backup.js';
 import { createTravelUI } from './travel_ui.js';
 import { PLANTS, ITEMS, FACTORIES, BUILDINGS, FURNITURE, WALLS, FLOORS, WORLD, REGIONS, SEASONS, ORDER_BONUS, BOOK_REWARDS, ACHIEVEMENTS, PALS } from './data.js';
 
@@ -88,6 +89,21 @@ const costText = (cost) => Object.entries(cost).map(([k, n]) => `<span class="ne
 
 // ── 알림 ──
 let toastT;
+// ── 백업: 파일 · 코드로 내보내고 되살린다(서버 없음) ──
+let bkPending = null;
+const modal = (html) => { $('modal').innerHTML = `<div class="box bk">${html}</div>`; $('modal').hidden = false; };
+async function backupOut(file) {
+  const code = await BK.encode(R.serialize(S, Date.now())), day = new Date().toISOString().slice(0, 10);
+  if (file) { BK.download(code, `뜰과공방_${PID || '뜰'}_${day}.txt`); toast('백업 파일을 내려받았어요. 다른 폰에서는 「백업 불러오기」로 고르면 됩니다.'); return; }
+  modal(`<h2>백업 코드</h2><p>${PID}번 뜰 · ${day} · ${code.length.toLocaleString()}글자. 복사해서 카톡 · 메모에 붙여 두세요.</p><textarea id="bk-text" rows="5" readonly>${code}</textarea><p><button data-a="bk-copy">복사하기</button> <button data-a="close">닫기</button></p>`);
+}
+async function backupIn(code) {
+  const text = await BK.decode(code); let s = null;
+  try { s = text && R.deserialize(text, Date.now()); } catch { s = null; }
+  if (!s) { toast('백업을 알아볼 수 없어요. 코드를 빠짐없이 붙여 넣었는지 확인해 주세요.', true); return; }
+  bkPending = s;
+  modal(`<h2>이 백업으로 바꿀까요?</h2><p>백업: ${s.level}단계 · 땅 ${s.owned.length}곳 · 동전 ${s.money.toLocaleString()}</p><p>지금 ${PID}번 뜰(${S.level}단계)은 이 백업으로 바뀝니다.</p><button data-a="bk-yes" class="danger">바꾸기</button> <button data-a="close">그만두기</button>`);
+}
 function toast(msg, bad) { const t = $('toast'); t.textContent = msg; t.className = 'on' + (bad ? ' bad' : ''); clearTimeout(toastT); toastT = setTimeout(() => { t.className = ''; }, 2200); }
 // 진동: 휴대폰에서 눌렀다는 느낌을 준다. 설정에서 끌 수 있다
 let vib = DB.pref.get('vib') !== '0';
@@ -214,11 +230,16 @@ function renderMenu() {
     body = Object.entries(FURNITURE).map(([id, f]) => `<div class="row ${f.lv > S.level ? 'locked' : ''}"><span class="th">${sprite(id, f.name)}</span><span class="nm">${f.name} <em>+${f.deco}</em><small>${costText(f.cost)}${f.gems ? ` <span class="need ${S.gems >= f.gems ? '' : 'lack'}">${icon('gem')}보석 ${f.gems}</span>` : ''}${f.garden ? ' · 밖에 놓음' : ''}</small></span>${lockTag(f.lv) || (f.season && f.season !== R.season(S).id ? `<span class="lock">${seasonName(f.season)}에만</span>` : `<button class="mini" data-a="craft" data-id="${id}" ${R.canCraft(S, id) ? '' : 'disabled'}>만들기</button>`)}</div>`).join('')
       + '<p class="hint">같은 재료 가구를 한 방에 3개 넘게 놓으면 꾸밈 +5.</p>';
   } else if (ui.menuTab === 'pot') { body = TU.potHTML(); } else if (ui.menuTab === 'order') { body = ordersHTML(); } else if (ui.menuTab === 'book') { body = bookHTML(); } else {
-    body = `<div class="help"><p><b>하는 법</b></p><ol><li><b>걷기는 조이스틱</b>(PC는 방향키), <b>일은 땅을 눌러서</b> 합니다. 씨앗을 들고 빈 땅을 누르면 심고, 다 자란 것을 누르면 거두고, 심은 것을 누른 뒤 「땅 되돌리고 씨앗 받기」를 누르면 빈 땅으로 돌아가고 씨앗이 돌아옵니다. 화면을 끌면 돌려 봅니다.</li><li>씨앗을 심고 기다렸다가 거둡니다.</li><li>공장에 넣어 목재·가죽·대리석을 만듭니다.</li><li>공방에서 가구를 만들어 건물 안에 놓습니다.</li><li>날마다 오는 주문 5개를 채우면 동전과 별을 받습니다. 꾸밈 점수와 별이 함께 차면 단계가 오르고 새 것이 열립니다.</li><li>실제 7일마다 계절이 바뀝니다. 제철 식물은 빨리 자라고, 계절 가구는 그 계절에만 만듭니다.</li><li>뜰도 꾸밉니다. 꽃 화단·돌 길·울타리는 처음부터 만들 수 있고, 가구도 밖에 놓을 수 있습니다. 보석으로 사는 희귀 꽃은 한번 피면 계속 피어 있습니다.</li><li>안개 낀 땅은 동전으로 삽니다.</li><li>작은 지도 아래 「세계」를 누르면 세계지도가 열립니다. 나라를 골라 식물원을 구경하고, 바다를 골라 블럭 맞추기 낚시를 합니다(낚시 화면의 「?」를 누르면 아이템 블럭과 잠금 배경 설명이 나옵니다).</li><li>「원예」에서 길러 본 식물을 한 화분에 섞어 보고, 마음에 들면 만들어 뜰에 놓습니다.</li><li>조이스틱·방향키(WASD)로 걷고 「하기」(스페이스)로 앞 칸에 일합니다. 땅을 누르면 걸어가서 일하고, 이어 누르면 차례로 합니다. 화면을 끌거나 Q·E로 돌려 보고 휠로 당깁니다.</li></ol><p class="small">게임은 이 브라우저에 저장됩니다. 닫아 둔 동안에도 식물과 공장은 하루치까지 진행됩니다.</p></div>
+    body = `<div class="help"><p><b>하는 법</b></p><ol><li><b>걷기는 조이스틱</b>(PC는 방향키), <b>일은 땅을 눌러서</b> 합니다. 씨앗을 들고 빈 땅을 누르면 심고, 다 자란 것을 누르면 거두고, 심은 것을 누른 뒤 「땅 되돌리고 씨앗 받기」를 누르면 빈 땅으로 돌아가고 씨앗이 돌아옵니다. 화면을 끌면 돌려 봅니다.</li><li>씨앗을 심고 기다렸다가 거둡니다.</li><li>공장에 넣어 목재·가죽·대리석을 만듭니다.</li><li>공방에서 가구를 만들어 건물 안에 놓습니다.</li><li>날마다 오는 주문 5개를 채우면 동전과 별을 받습니다. 꾸밈 점수와 별이 함께 차면 단계가 오르고 새 것이 열립니다.</li><li>실제 7일마다 계절이 바뀝니다. 제철 식물은 빨리 자라고, 계절 가구는 그 계절에만 만듭니다.</li><li>뜰도 꾸밉니다. 꽃 화단·돌 길·울타리는 처음부터 만들 수 있고, 가구도 밖에 놓을 수 있습니다. 보석으로 사는 희귀 꽃은 한번 피면 계속 피어 있습니다.</li><li>안개 낀 땅은 동전으로 삽니다.</li><li>작은 지도 아래 「세계」를 누르면 세계지도가 열립니다. 나라를 골라 식물원을 구경하고, 바다를 골라 블럭 맞추기 낚시를 합니다(낚시 화면의 「?」를 누르면 아이템 블럭과 잠금 배경 설명이 나옵니다).</li><li>「원예」에서 길러 본 식물을 한 화분에 섞어 보고, 마음에 들면 만들어 뜰에 놓습니다.</li><li>조이스틱·방향키(WASD)로 걷고 「하기」(스페이스)로 앞 칸에 일합니다. 땅을 누르면 걸어가서 일하고, 이어 누르면 차례로 합니다. 화면을 끌거나 Q·E로 돌려 보고 휠로 당깁니다.</li></ol><p class="small">게임은 이 브라우저에 저장됩니다(폰을 바꿀 때는 아래 「백업」). 닫아 둔 동안에도 식물과 공장은 하루치까지 진행됩니다.</p></div>
       <button class="row" data-a="speed"><span class="nm">빠르기 바꾸기<small>지금 ${S.speed}배 (1 → 10 → 60배)</small></span></button>
       <button class="row" data-a="vib"><span class="nm">진동 ${vib ? '끄기' : '켜기'}<small>지금 ${vib ? '켜짐' : '꺼짐'} · 휴대폰에서 눌렀을 때 짧게 떱니다</small></span></button>
       ${installEvt ? '<button class="row held" data-a="install"><span class="nm">홈 화면에 설치<small>앱처럼 전체 화면으로 열립니다</small></span></button>' : ''}
       <button class="row" data-a="mute"><span class="nm">소리 ${isMuted() ? '켜기' : '끄기'}<small>지금 ${isMuted() ? '꺼짐' : '켜짐'}</small></span></button>
+      <p class="sec">백업 (폰을 바꿔도 이어 하기)</p>
+      <button class="row" data-a="bk-file"><span class="nm">파일로 내보내기<small>뜰을 파일 하나로 이 폰에 내려받습니다(다운로드 · 파일 앱)</small></span></button>
+      <button class="row" data-a="bk-code"><span class="nm">코드로 복사하기<small>긴 글자 코드를 복사해 카톡 · 메모에 붙여 둡니다</small></span></button>
+      <button class="row" data-a="bk-open"><span class="nm">백업 불러오기<small>파일이나 코드로 지금 번호(${PID || '-'}번)의 뜰을 되살립니다</small></span></button>
+      <p class="small">아이폰 Safari는 7일 넘게 안 열면 저장을 지울 수 있어요. 홈 화면에 추가해 두거나 가끔 백업해 두세요.</p>
       <button class="row" data-a="relogin"><span class="nm">다른 번호로 바꾸기<small>지금 ${PID || '-'}번 · 전화번호 뒷자리마다 뜰이 따로 저장됩니다</small></span></button>
       <button class="row danger" data-a="reset"><span class="nm">처음부터 다시<small>저장된 뜰을 지웁니다</small></span></button>`;
   }
@@ -407,6 +428,13 @@ document.addEventListener('click', (e) => {
     case 'vib': vib = !vib; DB.pref.set('vib', vib ? '1' : '0'); buzz(20); render(); break;
     case 'install': installEvt?.prompt(); installEvt = null; render(); break;
     case 'close': $('modal').hidden = true; break;
+    case 'bk-file': case 'bk-code': backupOut(d.a === 'bk-file'); break;
+    case 'bk-copy': { const ta = $('bk-text'); ta.select(); (navigator.clipboard?.writeText(ta.value) || Promise.reject()).then(() => toast('코드를 복사했어요. 카톡 · 메모에 붙여 두세요.'), () => { document.execCommand?.('copy'); toast('코드를 길게 눌러 복사해 주세요.'); }); break; }
+    case 'bk-open': if (PID === EXAMPLE) { toast('0000은 예시라 불러올 수 없어요. 내 번호로 들어가서 불러오세요.', true); break; }
+      modal(`<h2>백업 불러오기</h2><p>복사해 둔 코드를 붙여 넣거나, 내보낸 파일을 고르세요.</p><textarea id="bk-text" rows="5" placeholder="TTEUL1. 으로 시작하는 코드"></textarea><p><button data-a="bk-paste">코드로 불러오기</button> <button data-a="bk-pick">파일 고르기</button> <button data-a="close">그만두기</button></p>`); break;
+    case 'bk-paste': backupIn($('bk-text').value); break;
+    case 'bk-pick': BK.pickFile().then((t) => t != null && backupIn(t)); break;
+    case 'bk-yes': if (bkPending) { S = bkPending; bkPending = null; R.syncDay(S, Date.now()); ui.hand = ui.room = ui.sel = null; $('modal').hidden = true; save(); render(); W?.reset(); toast(`${PID}번 뜰을 백업으로 되살렸어요.`); } break;
     default: TU.click(d);
   }
 });
