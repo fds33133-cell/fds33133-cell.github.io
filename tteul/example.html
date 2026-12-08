@@ -1,0 +1,14 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>뜰과 공방 — 예시 뜰 받기</title>
+<style>body{font-family:system-ui,sans-serif;background:#eef6e6;color:#333;display:flex;min-height:100vh;align-items:center;justify-content:center;margin:0}div{background:#fffbf2;border-radius:18px;padding:28px 24px;max-width:320px;text-align:center;box-shadow:0 4px 18px #0002}b{font-size:2em;letter-spacing:.2em}a{display:inline-block;margin-top:18px;background:#6aa84f;color:#fff;padding:12px 22px;border-radius:12px;text-decoration:none;font-weight:bold}</style></head>
+<body><div id="box">예시 뜰을 만드는 중…</div>
+<script type="module">
+// 검토용: 다 꾸민 예시 뜰(기획안 ①~⑤)을 이 기기에 넣는다. 이미 있는 뜰은 덮어쓰지 않는다
+import { install } from './dev/showcase.js';
+const key = (p) => `tteul-gongbang-3d-v4:p:${p}`;
+const pin = ['0001', '9999', '9998'].find((p) => !localStorage.getItem(key(p)));
+const box = document.getElementById('box');
+if (!pin) box.innerHTML = '이 기기에는 0001 · 9999 · 9998 번 뜰이 이미 있어 예시를 넣지 않았습니다.<br><a href="./">게임으로</a>';
+else { install(pin); box.innerHTML = `예시 뜰을 넣었습니다.<br>게임에서 이 번호를 누르세요<br><br><b>${pin}</b><br><a href="./">게임으로</a>`; }
+</script></body></html>
