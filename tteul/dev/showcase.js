@@ -3,10 +3,10 @@
 //   브라우저: (await import('/dev/showcase.js')).install('0001')  → 번호 0001 로 들어가면 예시 뜰
 //   node:     node tools/showcase_check.mjs                       → 놓인 것 수와 지도
 import * as R from '../js/rules.js';
-import { PLANTS, FURNITURE, BUILDINGS, FACTORIES, HOME, WALLS, FLOORS, SEASON_DAYS } from '../js/data.js';
+import { PLANTS, FURNITURE, BUILDINGS, FACTORIES, HOME, WALLS, FLOORS, SEASON_DAYS, REGIONS } from '../js/data.js';
 
-/** season: 0 봄 · 1 여름 · 2 가을 · 3 겨울 */
-export function build(season = 0) {
+/** season: 0 봄 · 1 여름 · 2 가을 · 3 겨울. all: 모든 땅을 연 배치 예시(0000) */
+export function build(season = 0, all = false) {
   const s = R.newGame(), b = R.regionBox(HOME), k = (x, y) => `${x},${y}`;
   Object.assign(s, { level: 30, money: 99999, gems: 99, stars: 9999, clock: 1e7, day0: 0, day: season * SEASON_DAYS, loginGot: true, fishHelp: 1 });
   for (let y = b.y; y < b.y + b.h; y++) for (let x = b.x; x < b.x + b.w; x++) delete s.cells[k(x, y)];      // 집터의 나무 · 바위 · 들꽃은 치우고 새로 놓는다
@@ -123,6 +123,105 @@ export function build(season = 0) {
     const bigAt = (x, y, id) => { const n = FURNITURE[id].big; if (!R.canPlace(s, x, y, n)) { skipped.push(`${id}@${x},${y}`); return; } s.cells[k(x, y)] = { type: 'decor', id }; s.book.furn[id] = 1; each(0, 0, n - 1, n - 1, (dx, dy) => { if (dx || dy) s.cells[k(x + dx, y + dy)] = { type: 'part', of: k(x, y) }; }); };
     bigAt(48, 35, 'ferris'); bigAt(48, 40, 'carousel'); decor(51, 41, 'ticket');
     decor(59, 28, 'adballoon'); decor(49, 44, 'hotair'); decor(51, 46, 'plane');
+  }
+
+
+  // ── 배치 예시 0000(모든 땅): 화풍 가이드의 배치 규칙 — 비움(길 · 물 · 문 앞) → 큰 것(건물 · 나무는 가장자리와 뒤) → 덤불(모서리) → 꽃(길가에 3 · 5 홀수 무리) → 소품.
+  //    땅마다 성격 하나: 숲 · 언덕은 초록 유사(차분), 도시는 중간, 놀이공원은 대비(강조)
+  if (all) {
+    s.owned = REGIONS.map((_, i) => i); s.counts.land = s.owned.length - 1;
+    const nat = (x, y) => { const c = s.cells[k(x, y)]; if (c && ['tree', 'rock', 'wild'].includes(c.type)) delete s.cells[k(x, y)]; };
+    const clr = (x0, y0, x1, y1) => each(x0, y0, x1, y1, nat);
+    const clrRegion = (i) => { const b = R.regionBox(i); clr(b.x, b.y, b.x + b.w - 1, b.y + b.h - 1); };
+    const D = (x, y, id) => { nat(x, y); decor(x, y, id); };
+    const Pl = (x, y, id) => { nat(x, y); plant(x, y, id); };
+    const P = (x0, y0, x1, y1, id = 'path') => { clr(x0, y0, x1, y1); path(x0, y0, x1, y1, id); };
+    const B = (x, y, id, wall, floor, items) => { clr(x, y, x + 2, y + 2); building(x, y, id, wall, floor, items); };
+    const F = (x, y, id) => { clr(x, y, x + 1, y + 1); factory(x, y, id); };
+    const G = (x, y, id) => { const n = FURNITURE[id].big; clr(x, y, x + n - 1, y + n - 1); if (!R.canPlace(s, x, y, n)) { skipped.push(`${id}@${x},${y}`); return; } s.cells[k(x, y)] = { type: 'decor', id }; s.book.furn[id] = 1; each(0, 0, n - 1, n - 1, (dx, dy) => { if (dx || dy) s.cells[k(x + dx, y + dy)] = { type: 'part', of: k(x, y) }; }); };
+    const grp = (pts, id) => pts.forEach(([x, y]) => (PLANTS[id] ? Pl : D)(x, y, id));      // 꽃 · 나무 무리
+    const line = (x0, y0, x1, y1, id) => each(x0, y0, x1, y1, (x, y) => (PLANTS[id] ? Pl : D)(x, y, id));
+
+    // 0 깊은 숲 — 숲속 오두막(초록 유사, 강도 1): 야생 나무는 두고, 길과 문 앞만 비운다
+    B(14, 4, 'cottage', 'sage', 'plank', [['bed', 0, 0], ['table', 2, 1], ['chair', 1, 1], ['rug', 2, 2], ['shelf', 4, 0], ['pot', 0, 3]]);
+    P(15, 7, 15, 11); P(8, 12, 23, 12); P(17, 13, 17, 16, 'deck');
+    D(13, 6, 'shrub'); D(17, 6, 'shrub'); grp([[11, 2], [12, 3], [13, 2]], 'fir');
+    grp([[16, 9], [16, 10], [16, 11]], 'camellia'); line(19, 13, 23, 13, 'lavender'); line(11, 13, 13, 13, 'mum');
+    D(14, 13, 'streetlight'); D(10, 14, 'bench'); D(6, 14, 'treehouse'); D(9, 16, 'mushroom'); D(12, 17, 'mushroom'); wet(19, 19, 'boat');
+
+    // 1 바람 언덕 — 호수를 내려다보는 전망탑(강도 2): 탑은 뒤쪽, 길은 남쪽 집터에서 올라온다
+    B(40, 9, 'tower', 'navy', 'marble', [['globe', 1, 1], ['desk', 2, 0], ['chair', 2, 1], ['books', 0, 0], ['easel', 4, 2]]);
+    P(41, 12, 43, 12); P(43, 13, 43, 23);
+    D(39, 11, 'shrub'); D(43, 11, 'shrub'); grp([[30, 2], [36, 1], [46, 2]], 'bloomtree');
+    line(44, 14, 44, 18, 'lavender'); line(42, 17, 42, 19, 'sunflower'); line(38, 13, 40, 13, 'rose');
+    D(38, 15, 'bench'); D(39, 16, 'picnic'); D(38, 17, 'pergola'); D(38, 18, 'pergola'); D(46, 20, 'swing'); D(44, 21, 'flowerbed'); D(42, 21, 'flowerbed');
+
+    // 2 채석장 — 돌 광장과 전시관(강도 2): 바위는 채석장 느낌으로 남기고 광장만 비운다
+    B(58, 8, 'gallery', 'cream', 'marble', [['easel', 0, 0], ['easel', 3, 0], ['statue', 1, 2], ['vase', 6, 0], ['bench', 3, 3]]);
+    D(59, 13, 'fountain'); P(56, 11, 62, 14, 'tile'); P(59, 15, 59, 23, 'gravel');
+    for (const [x, y] of [[55, 12], [63, 12], [55, 14], [63, 14]]) D(x, y, 'statue');
+    line(56, 15, 58, 15, 'brick'); line(60, 15, 62, 15, 'brick'); line(56, 7, 62, 7, 'hedge');
+    F(51, 5, 'marbleworks'); grp([[67, 15], [68, 16], [67, 17]], 'pine');
+    line(60, 17, 60, 19, 'camellia'); line(58, 17, 58, 21, 'mum'); D(57, 23, 'streetlight'); D(61, 23, 'streetlight');
+
+    // 3 돌무지 고개 — 바위 정원 위의 도서관(강도 1~2): 자갈길이 굽어 오르고 바위 사이에 침엽수 무리
+    B(84, 9, 'library', 'forest', 'carpet', [['shelf', 0, 0], ['shelf', 1, 0], ['desk', 2, 2], ['chair', 2, 3], ['books', 4, 0], ['globe', 6, 0], ['fsofa', 5, 2]]);
+    clr(80, 12, 90, 16); P(85, 12, 85, 23, 'gravel'); P(76, 16, 84, 16, 'gravel');
+    D(83, 11, 'shrub'); D(87, 11, 'shrub');
+    grp([[74, 3], [75, 4], [76, 3]], 'fir'); grp([[92, 4], [93, 5], [94, 4]], 'fir'); grp([[78, 21], [79, 20], [80, 21]], 'pine');
+    line(86, 13, 86, 15, 'camellia'); line(84, 17, 84, 21, 'mum'); D(75, 16, 'bench'); D(77, 15, 'streetlight'); D(87, 17, 'streetlight');
+
+    // 4 호숫가 — 물가 찻집과 나무 데크, 호수로 나간 잔교(강도 2)
+    B(17, 34, 'cafe', 'butter', 'tile', [['ttable', 1, 1], ['chair', 0, 1], ['stool', 2, 1], ['stove', 0, 0], ['cupboard', 2, 0], ['vase', 4, 0], ['blossomvase', 5, 0]]);
+    P(18, 37, 22, 37, 'deck'); P(14, 37, 17, 37, 'deck'); for (let x = 8; x <= 13; x++) wet(x, 37, 'bridge');
+    wet(10, 35, 'boat'); wet(6, 40, 'boat'); wet(5, 30, 'jet');
+    D(16, 34, 'shrub'); D(20, 34, 'shrub'); Pl(16, 32, 'cherry'); Pl(20, 32, 'cherry'); Pl(22, 41, 'cherry');
+    line(19, 38, 21, 38, 'rose'); D(21, 40, 'parasol'); D(20, 40, 'picnic'); D(22, 36, 'streetlight'); grp([[0, 44], [1, 46], [2, 44]], 'fir');
+
+    // 7 너른 들 — 농가 · 온실과 울타리 친 밭(강도 1): 작물은 한 줄에 한 가지, 사이사이 자갈 일길
+    clrRegion(7);
+    B(76, 26, 'cottage', 'cream', 'plank', [['bed', 0, 0], ['table', 2, 1], ['chair', 1, 1], ['pot', 4, 3]]);
+    B(82, 26, 'greenhouse', 'cream', 'tile', [['pot', 0, 0], ['pot', 1, 0], ['pot', 2, 0], ['bench', 2, 2], ['vase', 4, 0]]);
+    P(77, 29, 77, 30); P(83, 29, 83, 30); P(72, 31, 95, 31); P(80, 32, 80, 33);
+    D(75, 28, 'shrub'); D(81, 28, 'shrub'); D(87, 28, 'shrub'); grp([[73, 25], [88, 25], [92, 25]], 'bloomtree');
+    line(74, 33, 79, 33, 'fence'); line(81, 33, 86, 33, 'fence'); line(74, 45, 86, 45, 'fence'); line(74, 34, 74, 44, 'fence'); line(86, 34, 86, 44, 'fence');
+    [['cabbage', 34], ['tomato', 35], ['corn', 37], ['wheat', 38], ['pumpkin', 40], ['strawberry', 41], ['eggplant', 43], ['cotton', 44]].forEach(([id, y]) => line(75, y, 85, y, id));
+    for (const y of [36, 39, 42]) P(75, y, 85, y, 'gravel');
+    line(73, 32, 75, 32, 'sunflower'); line(89, 32, 93, 32, 'sunflower'); D(94, 38, 'bench'); grp([[94, 42], [95, 43], [94, 44]], 'fir'); D(93, 36, 'streetlight');
+
+    // 8 갈대 늪 — 물 위 나무 다리와 징검돌로 건너는 늪가 가게(강도 1~2)
+    B(19, 60, 'shop', 'sky', 'tile', [['shelf', 0, 0], ['shelf', 1, 0], ['desk', 3, 2], ['jar', 0, 2], ['toychest', 4, 0]]);
+    P(20, 63, 20, 71, 'deck'); P(21, 66, 23, 66, 'deck');
+    for (let x = 8; x <= 15; x++) wet(x, 58, 'bridge'); for (const [x, y] of [[7, 58], [6, 59], [5, 60], [4, 61]]) wet(x, y, 'stepstone');
+    wet(10, 52, 'boat'); wet(4, 65, 'boat'); wet(12, 62, 'jet');
+    grp([[22, 57], [23, 58], [22, 59]], 'fir'); grp([[17, 68], [18, 69], [16, 70]], 'pine');
+    line(19, 64, 19, 66, 'camellia'); line(21, 67, 21, 71, 'lavender'); D(16, 57, 'bench'); D(21, 63, 'streetlight'); D(18, 62, 'shrub'); D(22, 62, 'shrub');
+
+    // 9 남쪽 숲 — 숲속 저택과 개울 건너 놀이터(강도 2)
+    B(41, 50, 'villa', 'rosy', 'carpet', [['piano', 0, 0], ['fsofa', 3, 2], ['rug', 3, 3], ['ttable', 3, 4], ['chair', 2, 4], ['clock', 5, 0], ['harp', 7, 2]]);
+    P(42, 53, 42, 60); P(24, 60, 34, 60); for (let x = 35; x <= 37; x++) wet(x, 60, 'bridge'); P(38, 60, 41, 60);
+    D(40, 52, 'shrub'); D(44, 52, 'shrub'); grp([[45, 56], [46, 57], [45, 58]], 'maple'); grp([[30, 52], [32, 53], [31, 51]], 'bloomtree');
+    D(28, 57, 'swing'); D(30, 57, 'slide'); D(26, 55, 'treehouse'); D(29, 62, 'picnic'); D(31, 62, 'bench');
+    line(43, 55, 43, 57, 'rose'); line(25, 61, 29, 61, 'lavender'); D(40, 59, 'streetlight'); D(33, 59, 'streetlight'); wet(44, 70, 'boat');
+
+    // 10 모래톱 — 바닷가 놀이공원(강도 3~4): 관람차 · 회전목마가 주인공, 파라솔 줄로 리듬
+    clrRegion(10);
+    G(60, 51, 'ferris'); G(54, 52, 'carousel'); D(58, 56, 'ticket');
+    P(48, 58, 71, 58, 'deck'); P(58, 57, 58, 57, 'deck');
+    for (const x of [56, 60, 64]) { D(x, 64, 'parasol'); D(x + 1, 64, 'picnic'); }
+    D(52, 66, 'swing'); D(68, 62, 'slide'); wet(48, 66, 'boat'); wet(64, 70, 'boat'); wet(66, 71, 'jet');
+    D(52, 57, 'streetlight'); D(66, 57, 'streetlight'); line(52, 50, 58, 50, 'hedge');
+    line(49, 59, 53, 59, 'sunflower'); line(66, 59, 68, 59, 'mum'); D(53, 55, 'shrub'); D(64, 55, 'shrub');
+
+    line(58, 62, 62, 62, 'sunflower'); grp([[66, 61], [67, 62], [66, 63]], 'bloomtree'); D(64, 66, 'bench'); D(60, 66, 'bench');
+    // 11 끝 마을 터 — 새 동네(강도 2~3): 큰길 둘, 아파트 줄, 전철 고리와 역
+    clrRegion(11);
+    line(72, 50, 95, 50, 'road'); line(83, 51, 83, 66, 'road'); line(72, 67, 95, 67, 'road');
+    [[73, 'apt5'], [77, 'highrise'], [87, 'highrise'], [91, 'apt5']].forEach(([x, id]) => G(x, 52, id));
+    [[73, 'apt5'], [77, 'apt5'], [87, 'apt5'], [91, 'highrise']].forEach(([x, id]) => G(x, 57, id));
+    each(73, 61, 81, 65, (x, y) => { if (x === 73 || x === 81 || y === 61 || y === 65) D(x, y, 'rail'); }); D(77, 60, 'station');
+    for (const x of [75, 85, 93]) D(x, 51, 'streetlight'); for (const x of [80, 90]) D(x, 56, 'shrub');
+    grp([[88, 62], [90, 61], [92, 62]], 'bloomtree'); D(90, 63, 'picnic'); D(88, 64, 'bench'); line(86, 66, 88, 66, 'rose'); line(90, 66, 94, 66, 'lavender');
   }
 
   s.pos = { x: 42, y: 34 };

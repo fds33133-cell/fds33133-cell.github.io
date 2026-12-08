@@ -24,10 +24,21 @@ const ui = {
   sel: null,           // 고른 칸 { x, y }
 };
 
-function save() { if (PID) DB.save(PID, R.serialize(S, Date.now())); }
+const EXAMPLE = '0000';      // 모두가 보는 배치 예시: 모든 땅을 열고 화풍 가이드대로 꾸민 뜰(저장하지 않는다)
+function save() { if (PID && PID !== EXAMPLE) DB.save(PID, R.serialize(S, Date.now())); }
 /** 그 번호의 뜰을 불러온다. 처음 쓰는 번호면 새 뜰 */
 function login(id) {
-  save(); PID = id; const t = DB.load(id); let fresh = !t;
+  save(); PID = id;
+  if (id === EXAMPLE) {      // 예시 뜰은 매번 새로 만든다: 오늘이 봄 첫날
+    import('../dev/showcase.js').then(({ build }) => {
+      if (PID !== EXAMPLE) return;
+      const { s } = build(0, true); s.day = R.dayOf(Date.now()); s.day0 = s.day; S = R.deserialize(R.serialize(s, Date.now()), Date.now()); S.loginGot = true; S.news = [];
+      ui.hand = ui.room = ui.sel = null; ui.inv = ui.menu = false; setV(null, false); render(); sig = signature();
+      toast('0000은 모두가 참고하는 배치 예시예요. 둘러보고 고쳐 봐도 저장되지 않아요.');
+    }).catch(() => toast('배치 예시를 불러오지 못했어요.', true));
+    return;
+  }
+  const t = DB.load(id); let fresh = !t;
   try { S = t ? R.deserialize(t, Date.now()) : R.newGame(); } catch { S = R.newGame(); fresh = true; }
   ui.hand = ui.room = ui.sel = null; ui.inv = ui.menu = false; setV(null, false);
   const day = R.syncDay(S, Date.now()); save(); render(); sig = signature();
