@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#5f9a4a">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="뜰과 공방">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
+<title>뜰과 공방 3D</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 24 24%27%3E%3Ccircle cx=%2712%27 cy=%2712%27 r=%2711%27 fill=%27%2393c96e%27/%3E%3Ccircle cx=%2712%27 cy=%2710%27 r=%275%27 fill=%27%23e8799a%27/%3E%3Crect x=%2711%27 y=%2713%27 width=%272%27 height=%277%27 fill=%27%235f9a4a%27/%3E%3C/svg%3E">
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="travel.css">
+<script type="importmap">{ "imports": { "three": "./vendor/three/build/three.module.min.js", "three/addons/": "./vendor/three/examples/jsm/" } }</script>
+</head>
+<body>
+<header id="top"></header>
+<div id="wrap">
+  <aside id="inv" class="panel left" aria-label="인벤토리"></aside>
+  <main id="stage">
+    <div id="w3d">
+      <div class="fog3d"></div>
+      <div id="handbar"></div>
+      <div id="visitbar"></div>
+      <div class="hud">
+        <canvas id="mini" width="144" height="108" aria-label="작은 지도"></canvas>
+        <div class="zoom"><button data-a="turn" data-d="0.5" aria-label="왼쪽으로 돌리기">↺</button><button data-a="turn" data-d="-0.5" aria-label="오른쪽으로 돌리기">↻</button><button data-a="zoom" data-d="3" aria-label="멀리">−</button><button data-a="zoom" data-d="-3" aria-label="가까이">＋</button></div>
+        <button class="worldbtn" data-a="map" aria-label="세계지도 열기"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10" fill="#5cb8e8"/><path d="M5 8c2-2 5-3 7-2 1 1 0 3-2 3s-2 3-4 3c-1-1-2-2-1-4zM13 12c2-1 5 0 6 2 0 3-2 5-4 5-1-2-3-3-2-7z" fill="#7ccf6a"/><circle cx="12" cy="12" r="10" fill="none" stroke="#fff" stroke-width="1.5"/></svg><em>세계</em></button>
+      </div>
+      <div class="joy" aria-label="조이스틱"><i></i></div>
+      <button class="dobtn" id="dobtn" data-a="do">하기</button>
+      <button class="tourbtn" data-a="tour" aria-label="감상 모드: 뜰 전체 보기"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.6-6.5 10-6.5S22 12 22 12s-3.6 6.5-10 6.5S2 12 2 12z" fill="#fff" stroke="#3d5a2e" stroke-width="1.6"/><circle cx="12" cy="12" r="3.4" fill="#5f9a4a"/><circle cx="12" cy="12" r="1.4" fill="#22331a"/></svg><em>감상</em></button>
+      <div id="infobar"></div>
+      <div id="tourbar"><span>끌어서 옮기고, 두 손가락으로 당기거나 돌립니다</span><button data-a="tour">← 돌아가기</button></div>
+    </div>
+    <div id="fishpane" hidden><div id="fcards" aria-live="polite"></div><div class="fhead" id="fhead"></div><div class="goals" id="fgoals"></div><div class="boardwrap"><div class="board" id="fboard" aria-label="낚시 블럭 판"></div></div></div>
+    <div id="room" hidden><div id="roomtop"></div><div id="room3d"></div><div id="roombot"></div></div>
+  </main>
+  <aside id="menu" class="panel right" aria-label="메뉴"></aside>
+</div>
+<div id="map" hidden>
+  <div class="mapcv"></div><div class="maplabels"></div>
+  <div class="maptop"><b>세계지도</b><span>끌어서 옮기고, 벌리거나 휠로 당깁니다</span><button data-a="map-home">한국으로</button><button data-a="map-zoom" data-d="0.72" aria-label="가까이">＋</button><button data-a="map-zoom" data-d="1.38" aria-label="멀리">−</button><button class="x" data-a="map-close">닫기</button></div>
+  <div id="mapcard"></div>
+</div>
+<div id="login" hidden></div>
+<div id="toast" role="status" aria-live="polite"></div>
+<div id="modal" hidden></div>
+<div id="loading"><div class="lbox"><img src="icons/icon-192.png" alt="" width="96" height="96"><b>뜰과 공방</b><div class="bar"><i id="loadbar" style="width:0%"></i></div><span id="loadtext">불러오는 중</span></div></div>
+<script type="module" src="js/app.js"></script>
+</body>
+</html>
