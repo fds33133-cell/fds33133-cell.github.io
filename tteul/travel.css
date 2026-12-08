@@ -18,9 +18,6 @@
 @media (max-height: 620px) { .lgbox { padding: 10px 16px; gap: 5px; } .lgbox img { width: 40px; height: 40px; } .keys button { height: 42px; } .digits i { height: 44px; font-size: 22px; } }
 
 /* ── 세계 단추 ── */
-.worldbtn { width: 64px; height: 64px; padding: 0; border-radius: 18px; border: 3px solid #fff; background: var(--card); box-shadow: 0 4px 0 #0002, 0 6px 14px #0004; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 0; }
-.worldbtn svg { width: 32px; height: 32px; } .worldbtn em { font-style: normal; font-weight: 800; font-size: 12px; line-height: 1.2; }
-.worldbtn:active { transform: translateY(2px); }
 
 /* ── 세계지도 ── */
 #map { position: fixed; inset: 0; z-index: 60; background: #7cc4e6; overflow: hidden; }
@@ -126,7 +123,6 @@ em.gr { font-style: normal; font-size: 12px; font-weight: 800; color: #2b2a26; b
 .stampc.got { border: 2px solid var(--bad); color: var(--bad); background: #fff; transform: rotate(-2deg); }
 @media (prefers-reduced-motion: reduce) { .board .tile.hint svg, .strike.bump, .catchimg .spr, .tile .it, .lockn.hit, .lockn.fresh, .fcard, .tile.born svg { animation: none; } }
 .maplabels.far .mlabel { font-size: 11px; padding: 1px 7px; border-width: 1px; } .maplabels.far .mlabel small { display: none; } .maplabels.far .mlabel::after { height: 5px; }
-@media (max-width: 760px) { .worldbtn { position: absolute; right: calc(100% + 8px); top: 0; width: 60px; height: 60px; } }      /* 휴대폰: 세계 단추는 작은 지도 왼쪽에(안내 줄에 가리지 않게) */
 body:has(#map:not([hidden])) #toast { bottom: auto; top: calc(64px + env(safe-area-inset-top)); }      /* 지도에서는 알림을 위에(아래 카드의 단추를 가리지 않게) */
 body.fishing #toast { bottom: auto; top: calc(56px + env(safe-area-inset-top)); }
 
@@ -185,10 +181,16 @@ body.fishing #toast { bottom: auto; top: calc(56px + env(safe-area-inset-top)); 
 .mf { box-shadow: 0 -3px 0 var(--c, transparent) inset; }
 
 /* ── 감상 모드: 단추를 모두 숨기고 뜰 한 곳을 내려다본다 ── */
-.tourbtn { position: absolute; right: 38px; bottom: calc(136px + env(safe-area-inset-bottom)); z-index: 6; width: 56px; height: 56px; padding: 0; border-radius: 50%; border: 3px solid #fff; background: var(--card); box-shadow: 0 3px 0 #0002, 0 5px 12px #0004; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 0; }      /* 「하기」 단추 바로 위 */
-.tourbtn svg { width: 26px; height: 26px; } .tourbtn em { font-style: normal; font-weight: 800; font-size: 11px; line-height: 1.1; }
-.tourbtn:active { transform: translateY(2px); }
-body.fishing .tourbtn, body.tour .tourbtn, #stage:has(#fishpane:not([hidden])) .tourbtn, #wrap:has(.panel.open) .tourbtn { display: none; }
+/* 「하기」(살피기) 단추를 가운데 두고 둥근 단추를 고리 모양으로 둘러 놓는다. 단추마다 style="--a: 각도"(오른쪽 0deg, 위 90deg, 왼쪽 180deg). 새 단추는 각도만 주면 된다 */
+:root { --ds: 96px; --dr: 18px; --orb: 90px; }
+@media (max-width: 760px) { :root { --ds: 104px; --dr: 14px; --orb: 94px; } }
+@media (max-height: 560px) and (min-width: 761px) { :root { --ds: 88px; --dr: 18px; --orb: 84px; } }
+.ring { position: absolute; z-index: 6; width: 56px; height: 56px; padding: 0; border-radius: 50%; border: 3px solid #fff; background: var(--card); box-shadow: 0 3px 0 #0002, 0 5px 12px #0004; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 0;
+  right: calc(var(--dr) + var(--ds) / 2 - 28px - var(--orb) * cos(var(--a)));
+  bottom: calc(18px + env(safe-area-inset-bottom) + var(--ds) / 2 - 28px + var(--orb) * sin(var(--a))); }
+.ring svg { width: 26px; height: 26px; } .ring em { font-style: normal; font-weight: 800; font-size: 11px; line-height: 1.1; }
+.ring:active { transform: translateY(2px); }
+body.fishing .ring, body.tour .ring, #stage:has(#fishpane:not([hidden])) .ring, #wrap:has(.panel.open) .ring { display: none; }
 #tourbar { display: none; }
 body.tour #tourbar { display: flex; flex-direction: column; align-items: center; gap: 8px; position: absolute; left: 50%; bottom: calc(16px + env(safe-area-inset-bottom)); transform: translateX(-50%); z-index: 8; pointer-events: none; width: max-content; max-width: calc(100% - 16px); }
 #tourbar span { background: #22331acc; color: #fff; font-size: 12px; padding: 4px 10px; border-radius: 999px; animation: tourhint 5s forwards; }

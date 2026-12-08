@@ -28,11 +28,11 @@
       <div class="hud">
         <canvas id="mini" width="144" height="108" aria-label="작은 지도"></canvas>
         <div class="zoom"><button data-a="turn" data-d="0.5" aria-label="왼쪽으로 돌리기">↺</button><button data-a="turn" data-d="-0.5" aria-label="오른쪽으로 돌리기">↻</button><button data-a="zoom" data-d="3" aria-label="멀리">−</button><button data-a="zoom" data-d="-3" aria-label="가까이">＋</button></div>
-        <button class="worldbtn" data-a="map" aria-label="세계지도 열기"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10" fill="#5cb8e8"/><path d="M5 8c2-2 5-3 7-2 1 1 0 3-2 3s-2 3-4 3c-1-1-2-2-1-4zM13 12c2-1 5 0 6 2 0 3-2 5-4 5-1-2-3-3-2-7z" fill="#7ccf6a"/><circle cx="12" cy="12" r="10" fill="none" stroke="#fff" stroke-width="1.5"/></svg><em>세계</em></button>
       </div>
       <div class="joy" aria-label="조이스틱"><i></i></div>
       <button class="dobtn" id="dobtn" data-a="do">하기</button>
-      <button class="tourbtn" data-a="tour" aria-label="감상 모드: 뜰 전체 보기"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.6-6.5 10-6.5S22 12 22 12s-3.6 6.5-10 6.5S2 12 2 12z" fill="#fff" stroke="#3d5a2e" stroke-width="1.6"/><circle cx="12" cy="12" r="3.4" fill="#5f9a4a"/><circle cx="12" cy="12" r="1.4" fill="#22331a"/></svg><em>감상</em></button>
+      <button class="tourbtn ring" style="--a: 95deg" data-a="tour" aria-label="감상 모드: 뜰 전체 보기"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.6-6.5 10-6.5S22 12 22 12s-3.6 6.5-10 6.5S2 12 2 12z" fill="#fff" stroke="#3d5a2e" stroke-width="1.6"/><circle cx="12" cy="12" r="3.4" fill="#5f9a4a"/><circle cx="12" cy="12" r="1.4" fill="#22331a"/></svg><em>감상</em></button>
+      <button class="worldbtn ring" style="--a: 140deg" data-a="map" aria-label="세계지도 열기"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10" fill="#5cb8e8"/><path d="M5 8c2-2 5-3 7-2 1 1 0 3-2 3s-2 3-4 3c-1-1-2-2-1-4zM13 12c2-1 5 0 6 2 0 3-2 5-4 5-1-2-3-3-2-7z" fill="#7ccf6a"/><circle cx="12" cy="12" r="10" fill="none" stroke="#fff" stroke-width="1.5"/></svg><em>세계</em></button>
       <div id="infobar"></div>
       <div id="tourbar"><span>끌어서 옮기고, 두 손가락으로 당기거나 돌립니다</span><button data-a="tour">← 돌아가기</button></div>
     </div>
