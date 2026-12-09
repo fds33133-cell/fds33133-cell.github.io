@@ -310,6 +310,36 @@ export function build(s, x, y, kind, id) {
   return ok(`${def.name}을(를) 지었습니다.`);
 }
 
+// ── 옮기기 ── 공장 · 건물 · 꾸밈 · 화분 모둠을 다른 자리로. 안의 것(공장 진행, 방 가구)은 그대로 따라간다
+export const MOVABLE = { factory: 1, building: 1, decor: 1, pot: 1 };
+/** (fx,fy)의 것을 (tx,ty)를 왼쪽 위로 해서 놓을 수 있는가. 자기 자신이 차지한 칸은 비어 있는 것으로 본다 */
+export function canMoveTo(s, fx, fy, tx, ty) {
+  const a = at(s, fx, fy), c = a.c; if (!c || !MOVABLE[c.type]) return false;
+  const k0 = key(a.x, a.y), n = footprint(c), f = c.type === 'decor' ? FURNITURE[c.id] : null;
+  for (let dy = 0; dy < n; dy++) for (let dx = 0; dx < n; dx++) {
+    const x = tx + dx, y = ty + dy, k = key(x, y), o = s.cells[k];
+    if (!owns(s, x, y)) return false;
+    if (o && k !== k0 && o.of !== k0) return false;
+    const wet = tile(s, x, y) === 'water';
+    if (f?.water ? !wet : wet) return false;
+  }
+  return true;
+}
+export function move(s, fx, fy, tx, ty) {
+  const a = at(s, fx, fy), c = a.c;
+  if (!c) return no('옮길 것이 없습니다.');
+  if (!MOVABLE[c.type]) return no('이것은 옮길 수 없습니다.');
+  if (!owns(s, tx, ty)) return no('아직 사지 않은 땅입니다.');
+  const n = footprint(c), k0 = key(a.x, a.y);
+  if (a.x === tx && a.y === ty) return no('같은 자리입니다.');
+  if (!canMoveTo(s, a.x, a.y, tx, ty)) { const f = c.type === 'decor' && FURNITURE[c.id]; return no(f?.water ? `${f.name}은(는) 물 위에만 놓습니다.` : n > 1 ? `${n}×${n}칸이 빈 땅이어야 합니다.` : '빈 땅에만 옮길 수 있습니다.'); }
+  for (let dy = 0; dy < n; dy++) for (let dx = 0; dx < n; dx++) { const k = key(a.x + dx, a.y + dy); if (k === k0 || s.cells[k]?.of === k0) delete s.cells[k]; }
+  const k1 = key(tx, ty); s.cells[k1] = c;
+  for (let dy = 0; dy < n; dy++) for (let dx = 0; dx < n; dx++) if (dx || dy) s.cells[key(tx + dx, ty + dy)] = { type: 'part', of: k1 };
+  const name = c.type === 'factory' ? FACTORIES[c.id].name : c.type === 'building' ? BUILDINGS[c.id].name : c.type === 'decor' ? FURNITURE[c.id].name : '화분 모둠';
+  return ok(`${name}을(를) 옮겼습니다.`);
+}
+
 // ── 공장 ──
 export function feed(s, x, y) {
   const c = at(s, x, y).c;

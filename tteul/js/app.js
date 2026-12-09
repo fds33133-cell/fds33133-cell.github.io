@@ -249,21 +249,21 @@ function renderMenu() {
 // ── 가운데: 3D 월드 ── (그리기와 조작은 world3d.js)
 function handBar() {
   const h = ui.hand; if (!h) return '';
-  const name = h.kind === 'seed' ? `${PLANTS[h.id].name} 씨앗 (${S.seeds[h.id] || 0})` : h.kind === 'furn' ? `${FURNITURE[h.id].name} (${S.furn[h.id] || 0})` : h.kind === 'shovel' ? '삽' : h.kind === 'pot' ? '화분 모둠' : (h.sub === 'factory' ? FACTORIES : BUILDINGS)[h.id].name;
-  const tip = h.kind === 'furn' ? (ui.room ? '빈 바닥을 누르세요' : FURNITURE[h.id].pond ? '연못을 팔 빈 땅을 누르세요(삽으로 메웁니다)' : FURNITURE[h.id].water ? '물 위를 누르세요' : FURNITURE[h.id].garden ? '밖의 빈 땅을 누르세요' : '밖의 빈 땅을 누르거나, 건물에 들어가 놓으세요') : h.kind === 'shovel' ? '치울 것을 누르세요' : (ui.room ? '밖으로 나가서 쓰세요' : '빈 땅을 누르세요');
+  const name = h.kind === 'seed' ? `${PLANTS[h.id].name} 씨앗 (${S.seeds[h.id] || 0})` : h.kind === 'furn' ? `${FURNITURE[h.id].name} (${S.furn[h.id] || 0})` : h.kind === 'shovel' ? '삽' : h.kind === 'move' ? `옮길 것: ${h.name}` : h.kind === 'pot' ? '화분 모둠' : (h.sub === 'factory' ? FACTORIES : BUILDINGS)[h.id].name;
+  const tip = h.kind === 'furn' ? (ui.room ? '빈 바닥을 누르세요' : FURNITURE[h.id].pond ? '연못을 팔 빈 땅을 누르세요(삽으로 메웁니다)' : FURNITURE[h.id].water ? '물 위를 누르세요' : FURNITURE[h.id].garden ? '밖의 빈 땅을 누르세요' : '밖의 빈 땅을 누르거나, 건물에 들어가 놓으세요') : h.kind === 'shovel' ? '치울 것을 누르세요' : h.kind === 'move' ? '옮길 자리를 누르세요(안의 것은 그대로 따라갑니다)' : (ui.room ? '밖으로 나가서 쓰세요' : '빈 땅을 누르세요');
   return `<div class="hand">손에 든 것: <b>${esc(name)}</b> — ${tip} <button class="mini" data-a="drop">내려놓기</button></div>`;
 }
 function selInfo() {
   if (!ui.sel) return '';
   const { x, y } = ui.sel, c = S.cells[`${x},${y}`]; if (!c) return '';
-  if (c.type === 'pot') { const pd = T.POTS.find((q) => q.id === c.mix.pot) || T.POTS[0]; return `<div class="info"><b>${pd.name} 모둠</b> <span>${c.mix.ids.map((id) => PLANTS[id]?.name || id).join(' · ')} · 꾸밈 +${c.mix.deco}</span><span class="btns"><button data-a="takeout">거두기</button></span></div>`; }
-  if (c.type === 'decor') { const f = FURNITURE[c.id]; return `<div class="info"><b>${f.name}</b> <span>꾸밈 +${f.deco}</span><span class="btns"><button data-a="takeout">거두기</button></span></div>`; }
+  if (c.type === 'pot') { const pd = T.POTS.find((q) => q.id === c.mix.pot) || T.POTS[0]; return `<div class="info"><b>${pd.name} 모둠</b> <span>${c.mix.ids.map((id) => PLANTS[id]?.name || id).join(' · ')} · 꾸밈 +${c.mix.deco}</span><span class="btns"><button data-a="move">옮기기</button><button data-a="takeout">거두기</button></span></div>`; }
+  if (c.type === 'decor') { const f = FURNITURE[c.id]; return `<div class="info"><b>${f.name}</b> <span>꾸밈 +${f.deco}</span><span class="btns"><button data-a="move">옮기기</button><button data-a="takeout">거두기</button></span></div>`; }
   if (c.type === 'plant' && PLANTS[c.id].rare) { const p = PLANTS[c.id], g = R.growth(S, c); return `<div class="info"><b>${p.name}</b> <span>희귀 꽃 · <em class="stage">${R.stage(S, c).name}</em> ${g >= 1 ? `피어 있습니다 · 꾸밈 +${p.deco}` : `${fmt(p.grow * (1 - g) / (S.speed || 1))} 뒤에 핍니다`}</span><span class="btns"><button data-a="takeout">캐서 옮기기</button></span></div>`; }
   if (c.type === 'plant') { const p = PLANTS[c.id], g = R.growth(S, c), need = c.cut ? p.regrow : p.grow; return `<div class="info"><b>${p.name}</b> <span><em class="stage">${R.stage(S, c).name}</em> ${g >= 1 ? '다 자랐습니다' : `${fmt(need * (1 - g) / (S.speed || 1))} 남음`} · 거두면 ${ITEMS[p.crop].name} ${p.n} · 다 자라면 꾸밈 +${p.deco}</span><span class="btns"><button data-a="takeout">땅 되돌리고 씨앗 받기</button></span></div>`; }
   if (c.type === 'factory') {
     const f = FACTORIES[c.id], have = S.items[f.input] || 0;
     return `<div class="info"><b>${f.name}</b> <span>${ITEMS[f.input].name} ${f.need} → ${ITEMS[f.output].name} 1 (${fmt(R.factoryTime(c))}) · 만드는 중 ${c.queue} · 다 된 것 ${c.done} · 자리 ${c.queue + c.done}/${R.grade(c).slots} · ${(c.g || 0) + 1}등급</span>
-      <span class="btns"><button data-a="feed" ${have < f.need || c.queue + c.done >= R.grade(c).slots ? 'disabled' : ''}>넣기 (${ITEMS[f.input].name} ${have})</button><button data-a="feedall" ${have < f.need || c.queue + c.done >= R.grade(c).slots ? 'disabled' : ''}>가득 넣기</button><button data-a="collect" ${c.done ? '' : 'disabled'}>꺼내기</button>${R.upgradeCost(c) != null ? `<button data-a="upgrade" ${S.money < R.upgradeCost(c) ? 'disabled' : ''}>강화 ${R.upgradeCost(c)}동전</button>` : ''}</span></div>`;
+      <span class="btns"><button data-a="feed" ${have < f.need || c.queue + c.done >= R.grade(c).slots ? 'disabled' : ''}>넣기 (${ITEMS[f.input].name} ${have})</button><button data-a="feedall" ${have < f.need || c.queue + c.done >= R.grade(c).slots ? 'disabled' : ''}>가득 넣기</button><button data-a="collect" ${c.done ? '' : 'disabled'}>꺼내기</button>${R.upgradeCost(c) != null ? `<button data-a="upgrade" ${S.money < R.upgradeCost(c) ? 'disabled' : ''}>강화 ${R.upgradeCost(c)}동전</button>` : ''}<button data-a="move">옮기기</button></span></div>`;
   }
   return '';
 }
@@ -302,7 +302,7 @@ function renderRoom() {
   if (!RV) RV = createRoom($('room3d'), { tile: onTile });
   RV.show(r, ui.sel);
   $('roomtop').innerHTML = `${handBar()}
-    <div class="roomhead"><button data-a="leave">${V ? '← 식물원으로' : '← 뜰로'}</button><b>${b.name} 안</b><span>방 꾸밈 ${rs.score}${rs.bonus ? ` (세트 덤 +${rs.bonus})` : ''} · 가구 ${r.items.length}/${r.w * r.h}</span></div>`;
+    <div class="roomhead"><button data-a="leave">${V ? '← 식물원으로' : '← 뜰로'}</button><b>${b.name} 안</b>${V ? '' : '<button data-a="moveroom">건물 옮기기</button>'}<span>방 꾸밈 ${rs.score}${rs.bonus ? ` (세트 덤 +${rs.bonus})` : ''} · 가구 ${r.items.length}/${r.w * r.h}</span></div>`;
   $('roombot').innerHTML = V ? '<div class="info quiet">식물원의 건물 안입니다. 구경만 할 수 있습니다. 마음에 드는 가구는 공방에서 만들어 내 건물에 놓아 보세요.</div>' : `${selIt ? `<div class="info"><b>${FURNITURE[selIt.id].name}</b> <span>꾸밈 +${FURNITURE[selIt.id].deco}</span><span class="btns"><button data-a="flip">돌리기</button><button data-a="take">치우기</button></span></div>` : '<div class="info quiet">인벤토리의 가구를 고른 다음 방의 빈 바닥을 누르세요. 놓인 가구를 누르면 돌리거나 치울 수 있습니다.</div>'}
     <div class="styles"><p>벽</p><div>${picks(WALLS, 'wall', r.wall)}</div><p>바닥</p><div>${picks(FLOORS, 'floor', r.floor)}</div></div>`;
 }
@@ -315,6 +315,7 @@ function doCell(x, y) {      // 주인공이 그 자리에 닿은 뒤에 하는 
   ({ x, y } = R.at(S, x, y));                    // 공장·건물의 나머지 칸을 눌렀으면 기준 칸으로
   const k = `${x},${y}`, c = S.cells[k], h = ui.hand;
   const go = (res, snd, text) => { const good = act(res, snd); if (good && W) { W.swing(); if (text) W.pop(x, y, text); } return good; };
+  if (h?.kind === 'move') { const o = pickMoveOrigin(x, y, h); if (go(R.move(S, h.x, h.y, o.x, o.y), 'build', '옮김')) { ui.hand = null; ui.sel = null; W?.preview(null); render(); } return; }
   if (c && c.type === 'rock') { go(R.remove(S, x, y), 'chop', '+2 돌'); return; }
   if (c && c.type === 'tree') { go(R.remove(S, x, y), 'chop', '+2 통나무'); return; }
   if (c && c.type === 'wild') { go(R.remove(S, x, y), 'harvest', '+1 꽃'); return; }
@@ -338,6 +339,7 @@ function actLabel() {
   if (!W) return '하기';
   const t = W.target, c = R.at(WS(), t.x, t.y).c, h = ui.hand;
   if (V) return c?.type === 'building' ? '들어가기' : c && (c.type === 'plant' || c.type === 'decor') ? '살피기' : '구경';
+  if (h?.kind === 'move') return '옮기기';
   if (!c) return h?.kind === 'shovel' && S.ponds?.[`${t.x},${t.y}`] ? '메우기' : h?.kind === 'furn' && FURNITURE[h.id].pond ? '파기' : h?.kind === 'seed' ? '심기' : h?.kind === 'build' ? '짓기' : h?.kind === 'furn' || h?.kind === 'pot' ? '놓기' : '하기';
   if (c.type === 'rock') return '치우기'; if (c.type === 'tree') return '베기'; if (c.type === 'wild') return '꺾기';
   if (h?.kind === 'shovel') return '치우기';
@@ -357,10 +359,28 @@ function pickOrigin(x, y, n) {
   cand.sort((a, b) => (b.ok - a.ok) || (b.d - a.d));
   return cand[0] || { x, y, ok: false };
 }
+/** 옮길 자리: 누른 칸을 품는 n×n 가운데 옮길 수 있는 자리, 그중 누른 칸이 가운데에 가까운 자리 */
+function pickMoveOrigin(x, y, h) {
+  const n = h.n, px = S.pos.x, py = S.pos.y, cand = [];
+  for (let oy = y - n + 1; oy <= y; oy++) for (let ox = x - n + 1; ox <= x; ox++) {
+    const onMe = px >= ox && px < ox + n && py >= oy && py < oy + n;
+    cand.push({ x: ox, y: oy, ok: R.canMoveTo(S, h.x, h.y, ox, oy) && !onMe, d: Math.abs(ox + (n - 1) / 2 - x) + Math.abs(oy + (n - 1) / 2 - y) });
+  }
+  cand.sort((a, b) => (b.ok - a.ok) || (a.d - b.d));
+  return cand[0] || { x, y, ok: false };
+}
+/** 옮기기를 손에 든다 */
+function holdMove(x, y) {
+  const a = R.at(S, x, y), c = a.c; if (!c || !R.MOVABLE[c.type]) return;
+  const name = c.type === 'factory' ? FACTORIES[c.id].name : c.type === 'building' ? BUILDINGS[c.id].name : c.type === 'decor' ? FURNITURE[c.id].name : '화분 모둠';
+  ui.hand = { kind: 'move', id: 'move', x: a.x, y: a.y, n: R.footprint(c), name }; ui.sel = null; ui.room = null; ui.inv = ui.menu = false;
+  toast(`${name}을(를) 들었어요. 옮길 자리를 누르세요.`); render();
+}
 setInterval(() => {      // 지을 것을 들고 있으면 차지할 칸을 땅에 보여 준다(빨강: 놓을 수 없음)
   if (!W) return; const h = ui.hand;
   const big = h?.kind === 'furn' && FURNITURE[h.id]?.big;      // 아파트처럼 여러 칸 차지하는 꾸밈도 차지할 칸을 보여 준다
-  if ((h?.kind === 'build' || big) && !ui.room) { const n = big || R.footprintOf(h.sub), o = pickOrigin(W.target.x, W.target.y, n); W.preview({ ...o, n }); } else W.preview(null);
+  if (h?.kind === 'move' && !ui.room) { const o = pickMoveOrigin(W.target.x, W.target.y, h); W.preview({ ...o, n: h.n }); }
+  else if ((h?.kind === 'build' || big) && !ui.room) { const n = big || R.footprintOf(h.sub), o = pickOrigin(W.target.x, W.target.y, n); W.preview({ ...o, n }); } else W.preview(null);
 }, 150);
 setInterval(() => { const b = $('dobtn'), t = actLabel(); if (b && b.textContent !== t) { b.textContent = t; b.classList.toggle('go', t !== '하기' && t !== '살피기'); } }, 200);
 
@@ -409,6 +429,8 @@ document.addEventListener('click', (e) => {
     case 'feed': act(R.feed(S, ui.sel.x, ui.sel.y)); break;
     case 'feedall': { let n = 0; while (R.feed(S, ui.sel.x, ui.sel.y).ok) n++; act({ ok: true, msg: `${n}번 넣었습니다.` }); break; }
     case 'collect': act(R.collect(S, ui.sel.x, ui.sel.y), 'harvest'); break;
+    case 'move': if (ui.sel) holdMove(ui.sel.x, ui.sel.y); break;
+    case 'moveroom': { const k = Object.keys(S.cells).find((kk) => S.cells[kk].room === ui.room); if (k) holdMove(...k.split(',').map(Number)); break; }
     case 'takeout': act(R.remove(S, ui.sel.x, ui.sel.y), 'place'); ui.sel = null; render(); break;
     case 'flip': act(R.flipFurniture(S, ui.room, ui.sel.x, ui.sel.y)); break;
     case 'take': act(R.takeFurniture(S, ui.room, ui.sel.x, ui.sel.y)); ui.sel = null; render(); break;
