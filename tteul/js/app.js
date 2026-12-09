@@ -465,7 +465,24 @@ const TU = createTravelUI({ $, esc, sprite, icon, fmt, toast, sfx, buzz, act, re
 render(); sig = signature();
 let installEvt = null;                 // 홈 화면에 설치할 수 있을 때 브라우저가 건네주는 것
 window.addEventListener('beforeinstallprompt', (e) => { e.preventDefault(); installEvt = e; });
-if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => { /* 서비스 워커가 없어도 게임은 된다 */ });
+// ── 새 버전 받기 ── 열어 둔 화면(특히 홈 화면에 설치한 앱)은 다시 열기 전까지 옛 코드로 돈다.
+// 새 서비스 워커가 자리를 잡으면 저장하고 다시 불러온다. 뜰은 이 기기의 localStorage 에 있으니 그대로 남는다.
+if ('serviceWorker' in navigator) {
+  const hadSW = !!navigator.serviceWorker.controller;      // 처음 설치될 때는 다시 불러올 필요 없다
+  let reloading = false;
+  const apply = () => { if (reloading) return; reloading = true; save(); location.reload(); };
+  $('update').onclick = apply;
+  navigator.serviceWorker.addEventListener('controllerchange', () => {
+    if (!hadSW) return;
+    if (!PID || document.hidden) apply();           // 번호를 넣기 전이거나 화면을 안 보고 있으면 바로
+    else $('update').hidden = false;                // 노는 중이면 단추를 띄워 고르게 한다
+  });
+  navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' }).then((reg) => {
+    const check = () => reg.update().catch(() => { /* 인터넷이 없으면 다음에 */ });
+    document.addEventListener('visibilitychange', () => { if (!document.hidden) check(); });      // 앱으로 돌아올 때마다 새 판이 있나 본다
+    setInterval(check, 30 * 60 * 1000);
+  }).catch(() => { /* 서비스 워커가 없어도 게임은 된다 */ });
+}
 document.addEventListener('visibilitychange', () => { if (document.hidden) save(); });
 document.addEventListener('gesturestart', (e) => e.preventDefault());      // 사파리의 화면 확대 막기
 const loadedAt = Date.now();
