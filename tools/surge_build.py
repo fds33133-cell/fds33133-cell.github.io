@@ -101,6 +101,26 @@ def news(ym, c, g, f, v, s, t=None, to=None, a=2):
 
 
 NEWS = [
+    # 1936~2000년: 석 달 안의 두 가격이 출처에 함께 나온 것만. 상장 첫날 자료는 공모가와 첫날 종가의 차이
+    *[news(ym, 'us', g, f, v, 'ritter', '공모가 대비 첫날 종가') for ym, g, f, v in [
+        ('1980-10', 7, '제넨텍', 104), ('1983-05', 6, '텔러램 통신', 107), ('1983-06', 6, '아텔 통신', 113), ('1983-11', 8, '퍼드러커스(식당)', 100), ('1986-05', 8, '홈쇼핑 네트워크', 165), ('1986-07', 8, 'LA기어(신발)', 107), ('1986-09', 8, 'QVC(홈쇼핑)', 105), ('1992-11', 6, '네트워스(통신망)', 100), ('1993-11', 8, '보스턴 치킨(식당)', 143), ('1994-11', 6, '시바(통신망)', 110), ('1995-03', 6, '티볼리(소프트웨어)', 120), ('1995-04', 6, '프레미시스 통신', 119), ('1995-08', 6, '넷스케이프', 108), ('1995-11', 6, '시큐어 컴퓨팅(보안)', 202), ('1995-11', 6, '아버 소프트웨어', 131), ('1995-12', 6, '시트릭스', 100), ('1996-03', 6, '자일랜(통신망)', 125), ('1996-04', 6, '야후', 154), ('1998-11', 6, '더글로브닷컴', 606), ('1999-09', 6, '파운드리 네트웍스', 525), ('1999-11', 5, '코발트 네트웍스(서버)', 482), ('1999-12', 5, 'VA 리눅스(서버)', 698)]],
+    news('1954-03', 'us', 1, '메이플라워(우라늄)', 2100, 'time54', '석 달 만에 2.5센트에서 55센트까지 올랐다가 10센트로 떨어짐. 1954년 4월 기사라 달은 어림'),
+    news('1958-08', 'us', 3, 'E.L. 브루스(마루판)', 160, 'time58', '6월 77달러에서 8월 200달러. 경영권 다툼과 공매도 쏠림'),
+    news('1960-09', 'us', 5, '아코 일렉트로닉스(전자 부품)', 190, 'sec63', '공모가 5달러에서 한 달 남짓 만에 14.5달러'),
+    news('1961-03', 'us', 5, '필름옴(전자 부품)', 456, 'sec63', '공모가 2.25달러에서 두 달 만에 12.5달러'),
+    news('1961-04', 'us', 5, '분턴 일렉트로닉스(계측기)', 182, 'sec63', '공모가 5.5달러에서 15.5달러'),
+    news('1961-04', 'us', 4, '브리스틀 다이내믹스(미사일 부품)', 229, 'sec63', '공모가 7달러에서 23달러'),
+    news('1961-05', 'us', 5, '커스텀 컴포넌츠(전자 부품)', 225, 'sec63', '공모가 3달러에서 열하루 만에 9.75달러'),
+    news('1964-07', 'ca', 2, '윈드폴(광산)', 900, 'windfall', '18일 만에 56센트에서 5.6달러. 7월 30일 몇 시간 만에 80센트로 폭락'),
+    news('1969-12', 'au', 2, '포세이돈(니켈)', 13650, 'rba', '9월 초 0.8달러에서 12월 18일 110달러'),
+    news('1970-01', 'au', 2, '타스미넥스(니켈)', 1329, 'rba', '며칠 만에 2.8달러에서 종가 40달러. 광맥은 끝내 나오지 않음'),
+    news('1980-01', 'w', 2, '금값', 128, 'boe', '1979년 11월 초 372.8달러에서 1월 21일 850달러'),
+    news('1998-12', 'us', 8, '이베이', 474, 'ebay', '3분기 최고가와 4분기 최고가를 견준 최소 상승률'),
+    news('1998-12', 'us', 6, '야후', 109, 'yahoo', '3분기 최고가와 4분기 최고가를 견준 최소 상승률'),
+    news('1999-12', 'us', 6, '야후', 134, 'yahoo', '3분기 최고가와 4분기 최고가를 견준 최소 상승률'),
+    news('1999-05', 'hk', 6, '트라이컴(뒤의 PCCW)', 1253, 'scmp', '하루 만에 0.136홍콩달러에서 1.84홍콩달러'),
+    news('1999-12', 'hk', 6, '퍼시픽 센추리 사이버웍스(PCCW)', 225, 'pccw', '12월 1일 6홍콩달러에서 28일 19.5홍콩달러'),
+    news('1978-05', 'us', 8, '리조트 인터내셔널(카지노)', None, 'resorts', '5월 35달러에서 9월 190달러. 석 달 안의 두 가격이 확인되지 않아 확인 전으로 둠', '1978-09', -1),
     news('1975-01', 'kr', 3, '건설', None, 'etoday', '중동 건설 붐. 1977년 +135%, 1978년 상반기 +99%', '1978-06', -1),
     news('1986-01', 'kr', 9, '건설·금융·무역', None, 'hkmag', '3저 호황의 트로이카 장세', '1989-04', -1),
     news('2000-01', 'kr', 6, '새롬기술(인터넷 전화)', 14821, 'saerom', '1999년 10월 1,890원에서 2000년 3월 28만 2천 원으로 약 149배. 다섯 달 전체의 상승률'),
@@ -117,6 +137,19 @@ NEWS = [
     news('2026-09', 'ca', 2, '벤즈마이닝(금)', 118, 'ms26b'),
 ]
 SOURCES = {
+    'ritter': ['제이 리터(플로리다대), 상장 첫날 두 배가 된 기업 목록', 'https://site.warrington.ufl.edu/ritter/files/IPOs-doubling-on-the-first-day.pdf'],
+    'time54': ['타임, 1954년 4월 우라늄 동전주', 'https://time.com/archive/6884485/high-finance-pennies-for-uranium/'],
+    'time58': ['타임, 1958년 9월 E.L. 브루스', 'https://time.com/archive/6801211/wall-street-shorts-shorted/'],
+    'sec63': ['미국 증권거래위원회 1963년 증권시장 특별조사 4장', 'https://www.sechistorical.org/collection/papers/1960/1963_SSMkt_Chapter_04_4.pdf'],
+    'windfall': ['새터데이 나이트(1967), 비올라 맥밀런과 토론토 증권거래소', 'https://republicofmining.com/2011/02/23/viola-macmillan-and-the-toronto-stock-exchange-%e2%80%93-by-cameron-darby-saturday-night-magazine-may-1967'],
+    'rba': ['호주중앙은행, 호주의 세 가지 자산 거품', 'https://www.rba.gov.au/publications/confs/2003/simon.html'],
+    'boe': ['영란은행 분기보고 1980년 1분기', 'https://www.bankofengland.co.uk/-/media/boe/files/quarterly-bulletin/1980/financial-review-qb-1980-q1.pdf'],
+    'ebay': ['이베이 1999년 사업보고서(10-K)', 'https://d18rn0p25nwr6d.cloudfront.net/CIK-0001065088/8bc7b163-6345-4ce1-a0e4-84ac3138e822.pdf'],
+    'yahoo': ['야후 1999년 사업보고서(10-K)', 'https://www.sec.gov/Archives/edgar/data/1011006/000091205700014598/0000912057-00-014598-d1.html'],
+    'scmp': ['사우스차이나모닝포스트, 1999년 5월 트라이컴', 'https://www.scmp.com/article/281012/tricom-rockets-cyberport-interest'],
+    'pccw': ['위키백과, PCCW', 'https://en.wikipedia.org/wiki/PCCW'],
+    'resorts': ['캐피털 게인스, 리조트 인터내셔널', 'https://capitalgains.thediff.co/p/resorts-international-short-squeeze'],
+    'sh92': ['상하이 증시 거래 규제 연구(독일국립도서관)', 'https://d-nb.info/1078907013/34'],
     'yale': ['예일대 국제금융센터, 옛 뉴욕증권거래소 월간 주가 1815~1925', 'https://som.yale.edu/centers/international-center-for-finance/data/historical-financial-research-data/new-york-exchange'],
     'french': ['다트머스대 케네스 프렌치 자료실, 49개 업종 월 수익률(직접 계산)', 'https://mba.tuck.dartmouth.edu/pages/faculty/ken.french/data_library.html'],
     'fred': ['미국 연준 FRED, 지수와 달러(직접 계산)', 'https://fred.stlouisfed.org/'],
@@ -166,6 +199,10 @@ def main():
     data = {'made': '2026-12-25', 'lanes': LANES, 'route': route, 'events': ev, 'sources': SOURCES, 'back': [
         back('다우', [('M1109BUSM293NNBR', None)], .2), back('나스닥', [('NASDAQCOM', None)], .25), back('한국 지수', [('SPASTT01KRM661N', None)], .25), back('일본 지수', [('SPASTT01JPM661N', None)], .2),
         back('달러', [('DTWEXM', '2006-01'), ('DTWEXBGS', None)], .05)]}
+    data['back'].insert(4, {'n': '상하이 지수', 'least': 100, 'e': [['1992-05', 132]]})  # 5월 21일 가격제한 폐지 뒤 나흘. 이 구간만 확인함(출처 sh92)
+    # 종목 자료가 얼마나 있는지: all = 전 종목 계산, some = 찾아낸 사례와 업종 평균만. 적지 않은 해는 자료 없음
+    data['cover'] = {'us': [[1900, 1926, 'all'], [1926, 1936, 'some'], [1954, 2027, 'some']], 'kr': [[1975, 1979, 'some'], [1986, 1990, 'some'], [1999, 2012, 'some'], [2020, 2022, 'some'], [2026, 2027, 'some']],
+                     'ca': [[1964, 1965, 'some'], [2026, 2027, 'some']], 'au': [[1969, 1971, 'some']], 'hk': [[1999, 2000, 'some']], 'w': [[1979, 1981, 'some']]}
     OUT.write_text(json.dumps(data, ensure_ascii=False, separators=(',', ':')), 'utf-8')
     print(len(ev), {a: sum(e['a'] == a for e in ev) for a in (2, 1, 0, -1)}, OUT.stat().st_size, 'B')
     print(route)
