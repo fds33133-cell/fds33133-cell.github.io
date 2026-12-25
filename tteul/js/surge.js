@@ -1,0 +1,88 @@
+// 뜰과 공방 — 정보수집 탭의 '급등 루트'. 1900년부터 석 달 안에 크게 오른 분야를 시간 순서로 보여 준다.
+// 자료는 tools/surge_build.py 가 만든 news/surge.json. 지난 기록을 보는 화면이고 매매를 권하지 않는다
+const NS = 'http://www.w3.org/2000/svg';
+const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
+const sv = (tag, at, text) => { const e = document.createElementNS(NS, tag); for (const [k, v] of Object.entries(at)) e.setAttribute(k, v); if (text != null) e.textContent = text; return e; };
+const SHORT = ['철도·운송', '에너지', '금·광산', '철강·건설', '차·항공', '반도체·전기', 'SW·통신', '바이오·화학', '소비·유통', '금융'];
+const HUE = ['#8a5a34', '#4d5a66', '#b98500', '#a4502f', '#2f6f8f', '#6a4fa3', '#2a8577', '#5b8a2c', '#c2557a', '#54659c'];
+const LAND = { all: '전체 나라', us: '미국', kr: '한국', ca: '캐나다' }, FROM = 1900, TO = 2030;
+const year = (ym) => +ym.slice(0, 4) + (+ym.slice(5, 7) - .5) / 12, when = (ym) => `${+ym.slice(0, 4)}년 ${+ym.slice(5, 7)}월`, ten = (ym) => Math.floor(+ym.slice(0, 4) / 10) * 10;
+const pct = (v) => `+${v.toLocaleString('ko')}%`;
+
+/** box: 그림 자리, bar: 나라 단추 자리, list: 옆 목록, get: 자료를 받아 오는 함수 */
+export function makeSurge(box, bar, list, get) {
+  let D = null, bad = false, busy = false, land = 'all', sure = true, lane = -1, open = 2020, zoom = 1, first = true, seen = '';
+  const names = el('div', 'snames'), roll = el('div', 'sroll'), tools = el('span', 'szoom'); names.setAttribute('aria-hidden', 'true'); roll.tabIndex = 0; roll.setAttribute('aria-label', '연도별 급등 그림. 옆으로 밀어 봅니다. 같은 내용이 옆 목록에 글로 있습니다.');
+  box.append(names, roll);
+  for (const [k, t] of Object.entries(LAND)) { const b = el('button', '', t); b.dataset.k = k; b.onclick = () => { land = k; draw(); }; bar.append(b); }
+  const only = el('button', '', '확인 전 업종도 보기'); only.onclick = () => { sure = !sure; draw(); }; bar.append(only);
+  for (const [t, a, f] of [['+', '크게', 1.5], ['−', '작게', 1 / 1.5]]) { const b = el('button', '', t); b.setAttribute('aria-label', a); b.onclick = () => { const mid = (roll.scrollLeft + roll.clientWidth / 2) / roll.scrollWidth; zoom = Math.max(1, Math.min(6, zoom * f)); paint(); roll.scrollLeft = mid * roll.scrollWidth - roll.clientWidth / 2; }; tools.append(b); }
+  bar.append(tools);
+  const fits = (e) => (land === 'all' || e.c === land) && (!sure || e.a > 0);
+  const main = () => D.route.filter((r) => !sure || r.v >= 100);      // 확인된 것만 볼 때는 줄기도 2배가 넘은 것만
+  const go = (y) => { open = y; words(); list.querySelector(`[data-y="${y}"]`)?.scrollIntoView({ block: 'start' }); };
+
+  function paint() {
+    if (!D || box.hidden || !box.clientWidth) return;
+    const small = box.clientWidth < 560, side = small ? 74 : 132, low = 20 * D.back.length + 8, top = 26, H = Math.max(box.clientHeight, small ? 330 : 400), W = Math.max(roll.clientWidth || 1, small ? 860 : 700) * zoom, h = (H - top - low - 6) / D.lanes.length;
+    box.style.setProperty('--side', side + 'px'); const X = (y) => (y - FROM) / (TO - FROM) * (W - 16) + 8, Y = (g) => top + h * (g + .5);
+    const s = sv('svg', { width: W, height: H, viewBox: `0 0 ${W} ${H}`, 'aria-hidden': 'true' });
+    D.lanes.forEach((_, g) => { const r = sv('rect', { x: 0, y: top + h * g, width: W, height: h, class: 'sl' + (g % 2 ? ' o' : '') + (lane === g ? ' on' : '') }); s.append(r); });
+    for (let y = FROM; y < TO; y += 10) {
+      s.append(sv('line', { x1: X(y), x2: X(y), y1: top, y2: H, class: 'sg' }));
+      const t = sv('text', { x: X(y) + 5, y: 17, class: 'sy' + (y === open ? ' on' : '') }, String(y)); t.onclick = () => go(y); s.append(t);
+    }
+    if (land === 'all' || land === 'us') {      // 큰 줄기: 10년마다 가장 크게 오른 미국 분야를 잇는다
+      const R = main(), P = R.map((r) => [X(year(r.ym)), Y(r.g)]); let d = `M${P[0]}`; for (let i = 1; i < P.length; i++) { const [a, b] = P[i - 1], [x, y] = P[i], m = (a + x) / 2; d += ten(R[i].ym) - ten(R[i - 1].ym) > 10 ? `M${x} ${y}` : `C${m} ${b} ${m} ${y} ${x} ${y}`; }
+      s.append(sv('path', { d, class: 'sr0' }), sv('path', { d, class: 'sr' }));
+    }
+    const dots = new Map();
+    for (const e of D.events) {
+      if (!fits(e)) continue;
+      if (e.a < 0) { const r = sv('rect', { x: X(year(e.ym)), y: Y(e.g) - 7, width: X(year(e.to)) - X(year(e.ym)), height: 14, rx: 7, class: 'sb', stroke: HUE[e.g] }); r.append(sv('title', {}, `${e.f} · ${when(e.ym)}부터`)); r.onclick = () => go(ten(e.ym)); s.append(r); continue; }
+      const k = e.ym + e.g + (e.a > 0), o = dots.get(k); if (o) { o.all.push(e); if (e.v > o.e.v) o.e = e; } else dots.set(k, { e, all: [e] });
+    }
+    for (const { e, all } of [...dots.values()].sort((a, b) => a.e.a - b.e.a || b.e.v - a.e.v)) {
+      const r = Math.min(h * .46, 3 + Math.sqrt(Math.min(e.v, 400)) * .42), c = sv('circle', { cx: X(year(e.ym)), cy: Y(e.g), r, class: 'sd' + (e.a > 0 ? ' sure' : ''), style: `--c:${HUE[e.g]}`, opacity: lane >= 0 && lane !== e.g ? .15 : 1 });
+      c.append(sv('title', {}, `${when(e.ym)} · ${all.map((x) => `${x.f} ${pct(x.v)}`).join(', ')}`)); c.onclick = () => go(ten(e.ym)); s.append(c);
+    }
+    D.back.forEach((b, i) => { const y = H - low + 14 + i * 20; for (const [ym, v] of b.e) { const a = 3 + Math.min(12, v / b.least * 4), r = sv('rect', { x: X(year(ym)) - 1.5, y: y - a / 2 - 1, width: 4, height: a, rx: 1.5, class: 'sk' + (b.n === '달러' ? ' d' : '') }); r.append(sv('title', {}, `${b.n} · ${when(ym)}까지 석 달 ${pct(v)}`)); s.append(r); } });
+    s.append(sv('line', { x1: 0, x2: W, y1: H - low, y2: H - low, class: 'sg' }));
+    const at = roll.scrollLeft; roll.replaceChildren(s); roll.scrollLeft = first ? W : at; first = false;
+    names.replaceChildren(); names.style.height = H + 'px';
+    D.lanes.forEach((n, g) => { const b = el('button', '', small ? SHORT[g] : n); b.tabIndex = -1; b.style.cssText = `top:${top + h * g}px;height:${h}px;color:${HUE[g]}`; b.onclick = () => { lane = lane === g ? -1 : g; draw(); }; names.append(b); });
+    D.back.forEach((b, i) => { const q = el('span', '', b.n); q.style.top = H - low + 4 + i * 20 + 'px'; names.append(q); });
+  }
+
+  function words() {
+    list.replaceChildren();
+    if (!D) { list.append(el('h3', '', '급등 루트'), el('p', 'how', bad ? '자료를 받아 오지 못했어요. 인터넷을 확인하고 다시 열어 주세요.' : '불러오는 중이에요.')); return; }
+    list.append(el('h3', '', '석 달 안에 크게 오른 분야'), el('p', 'how', '1900년부터 지금까지의 기록이에요. 원이 클수록 많이 올랐어요.'));
+    const key = el('div', 'skey'); for (const [c, t] of [['a', '2배 확인'], ['b', '업종 평균 40~99% (2배 종목은 확인 전)'], ['c', '기사 속 주도 업종 (석 달 수치 없음)'], ['r', '10년마다 가장 크게 오른 미국 분야']].filter(([c]) => !sure || c === 'a' || c === 'r')) key.append(el('span', c, t)); list.append(key);
+    const pick = el('div', 'nbar'), sel = el('select'); sel.setAttribute('aria-label', '분야 고르기'); ['모든 분야', ...D.lanes].forEach((n, i) => { const o = el('option', '', n); o.value = i - 1; sel.append(o); }); sel.value = lane; sel.onchange = () => { lane = +sel.value; draw(); }; pick.append(sel); list.append(pick);
+    for (let y = TO - 10; y >= FROM; y -= 10) {
+      const got = D.events.filter((e) => ten(e.ym) === y && fits(e) && (lane < 0 || e.g === lane)), r = main().find((q) => ten(q.ym) === y);
+      const d = el('details', 'sten'), m = el('summary'); d.dataset.y = y; d.open = y === open; d.ontoggle = () => { if (d.open) open = y; }; m.append(el('b', '', `${y}년대`), el('span', '', got.length ? `${got.length}건` : '확인된 기록 없음')); d.append(m); list.append(d);
+      if (r && lane < 0 && (land === 'all' || land === 'us')) { const p = el('p', 'stop'); p.append(y < 1926 ? '가장 크게 오른 미국 종목: ' : '업종 평균이 가장 크게 오른 미국 분야: ', el('b', '', r.f), ` ${pct(r.v)} (${when(r.ym)})`); d.append(p); }
+      if (!got.length) { const more = sure ? D.events.filter((e) => ten(e.ym) === y && (land === 'all' || e.c === land) && (lane < 0 || e.g === lane)).length : 0; d.append(el('p', 'how', more ? `2배 종목을 아직 확인하지 못했어요. 확인 전 업종 기록은 ${more}건 있어요.` : '이 조건에 맞는 기록이 없어요. 자료가 없어서 비어 있을 수도 있어요.')); }
+      const by = new Map(); for (const e of got) { const k = e.ym + e.c; by.has(k) ? by.get(k).push(e) : by.set(k, [e]); }
+      for (const es of [...by.values()].reverse()) {
+        const row = el('div', 'srow'), tags = el('div', 'stags'); row.append(el('h4', '', `${when(es[0].ym)} · ${LAND[es[0].c]}`), tags); d.append(row);
+        for (const e of es.sort((a, b) => b.a - a.a || b.v - a.v)) {
+          const t = el('span', e.a > 0 ? 'sure' : e.a < 0 ? 'say' : '', e.v ? `${e.f} ${pct(e.v)}` : e.f); t.style.setProperty('--c', HUE[e.g]); tags.append(t);
+          if (e.t) row.append(el('p', '', e.t));
+        }
+        const m2 = el('div', 'm'); for (const s of new Set(es.map((e) => e.s))) { const a = el('a', '', D.sources[s][0]); a.href = D.sources[s][1]; a.target = '_blank'; a.rel = 'noopener noreferrer'; m2.append(a); } row.append(m2);
+      }
+    }
+    const foot = el('div', 'nfoot'); for (const t of ['2배 확인: 1925년까지는 뉴욕 증시 종목의 월 주가로 직접 계산했어요. 1926년부터는 업종 평균이 2배를 넘은 경우(그 안에 2배 오른 종목이 하나는 있다는 뜻)와 기사에 수치가 나온 종목이에요.', '한국은 2026년 이전의 종목별 자료가 아직 없어서 기사로만 채웠어요. 빈칸이 급등이 없었다는 뜻은 아니에요.', '지수와 달러는 2배 기준 없이 석 달 동안 많이 오른 때만 아래 줄에 표시했어요(지수 20~25% 이상, 달러 5% 이상).', '지난 기록이에요. 앞으로의 수익을 알려 주지 않고, 매매를 권하지 않아요.']) foot.append(el('p', '', t)); list.append(foot);
+  }
+
+  function draw() {
+    if (!D && !busy) { busy = true; bad = false; get().then((d) => { if (!Array.isArray(d.events)) throw new Error('형식'); D = d; }).catch(() => { bad = true; }).finally(() => { busy = bad; if (!box.hidden) draw(); }); }
+    for (const b of bar.querySelectorAll(':scope > button')) b.setAttribute('aria-pressed', b === only ? !sure : b.dataset.k === land);
+    paint(); const now = [!!D, bad, land, sure, lane].join(); if (now !== seen || !list.querySelector('.sten')) { seen = now; words(); }
+  }
+  new ResizeObserver(paint).observe(box);
+  return { draw };
+}

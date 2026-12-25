@@ -6,6 +6,7 @@
 //   ③ 지금 지구           지진(미국 지질조사국) · 태풍과 화산과 홍수(나사). 탭을 열 때 이 기기가 바로 받아 온다
 import { LAND } from './mapdata.js';
 import { makeGraph, KIND, COLOR, NEW } from './worldgraph.js';
+import { makeSurge } from './surge.js';
 
 const AUTO = 'https://raw.githubusercontent.com/fds33133-cell/fds33133-cell.github.io/refs/heads/world-news/world.json';
 const GRAPH = 'https://raw.githubusercontent.com/fds33133-cell/fds33133-cell.github.io/refs/heads/world-graph/graph.json';
@@ -72,7 +73,8 @@ setInterval(() => { if (document.body.classList.contains('newsmode') && !documen
 function build() {
   if (box) return;
   const head = el('div', 'nhead'), regs = el('div', 'nregs'); const views = el('div', 'nviews'); head.append(el('h2', '', '세계 소식'), views, regs);
-  for (const [id, t] of [['map', '지도'], ['graph', '그래프 보기']]) { const b = el('button', '', t); b.dataset.v = id; b.onclick = () => { mode = id; draw(); list.scrollTop = 0; }; views.append(b); }
+  for (const [id, t] of [['map', '지도'], ['graph', '그래프 보기'], ['surge', '급등 루트']]) { const b = el('button', '', t); b.dataset.v = id; b.onclick = () => { mode = id; draw(); list.scrollTop = 0; }; views.append(b); }
+  const cregs = el('div', 'nregs'); cregs.hidden = true; head.append(cregs);
   for (const [id, [name]] of Object.entries(REGIONS)) { const b = el('button', '', name); b.dataset.r = id; b.onclick = () => { region = id; picked = null; node = null; draw(); list.scrollTop = 0; }; regs.append(b); }
   const map = el('div', 'nmap'), pins = el('div'), key = el('div', 'nkey'), list = el('div', 'nlist'); list.tabIndex = 0; list.setAttribute('aria-label', '소식 목록');
   const NS = 'http://www.w3.org/2000/svg', svg = document.createElementNS(NS, 'svg'), path = document.createElementNS(NS, 'path');
@@ -83,7 +85,7 @@ function build() {
   for (const t of ['c', 'k', 'f', 'i']) { const q = el('span', '', KIND[t]); q.style.setProperty('--dot', COLOR[t]); nkey.append(q); } { const q = el('span', '', '새로 들어온 것'); q.style.setProperty('--dot', NEW); nkey.prepend(q); }
   const web = makeGraph(net, (c) => D.countries[c]?.name || c, (n) => { node = n && { t: n.t, id: n.id }; draw(); list.scrollTop = 0; });
   for (const [t, a, f] of [['+', '크게', () => web.zoom(1.35)], ['−', '작게', () => web.zoom(.74)], ['맞춤', '화면에 맞추기', () => web.fit()]]) { const b = el('button', '', t); b.setAttribute('aria-label', a); b.onclick = f; tools.append(b); }
-  net.append(nkey, tools); panel.append(head, map, net, list); box = { regs, views, map, net, web, svg, pins, list };
+  net.append(nkey, tools); const rise = el('div', 'nsurge'); rise.hidden = true; panel.append(head, map, net, rise, list); box = { cregs, rise, surge: makeSurge(rise, cregs, list, () => getJSON('news/surge.json')), regs, views, map, net, web, svg, pins, list };
   new ResizeObserver(drawMap).observe(map);
 }
 const gitems = () => D.graph?.items || [];
@@ -197,11 +199,11 @@ function flow(f) { const e = el('div'); e.append(el('p', 'nread', f.read)); for 
 
 function draw() {
   if (!box || panel.hidden) return;
-  const G = mode === 'graph'; box.map.hidden = G; box.net.hidden = !G; panel.classList.toggle('graph', G); for (const b of box.views.children) b.setAttribute('aria-pressed', b.dataset.v === mode);
+  const G = mode === 'graph', S = mode === 'surge'; box.map.hidden = G || S; box.net.hidden = !G; box.rise.hidden = !S; box.regs.hidden = S; box.cregs.hidden = !S; panel.classList.toggle('surge', S); panel.classList.toggle('graph', G); for (const b of box.views.children) b.setAttribute('aria-pressed', b.dataset.v === mode);
   for (const b of box.regs.children) b.setAttribute('aria-pressed', b.dataset.r === region);
   drawMap();
   const L = box.list, keep = L.scrollTop; L.replaceChildren();
-  box.web.show(G); if (G) { drawGraph(); L.scrollTop = keep; return; }
+  box.web.show(G); if (S) { box.surge.draw(); L.scrollTop = keep; return; } if (G) { drawGraph(); L.scrollTop = keep; return; }
   if (picked) { const h = el('div', 'nsel'), b = el('button', '', '모두 보기'), w = el('button', '', '그래프로 보기'); b.onclick = () => { picked = null; draw(); }; w.onclick = () => { mode = 'graph'; node = null; onlyNew = false; draw(); L.scrollTop = 0; }; h.append(el('h3', '', picked.map((c) => D.countries[c].name).join(' · ')), w, b); L.append(h); }
   const items = all().filter(hit), auto = items.filter((x) => x.auto), hand = items.filter((x) => !x.auto), none = '이 지역에는 아직 소식이 없어요.';
   if (D.graph) { const gs = gitems().filter(inPlace).sort(byNew), few = picked ? gs : gs.filter((x) => x.fresh).slice(0, 6), more = gs.length - few.length; L.append(el('h3', '', '세계정세 자료'), el('p', 'how', when()), ...(few.length ? few.map(gcard) : [el('p', 'nitem', none)])); if (more > 0) { const b = el('button', 'nlink', `그래프 보기에서 ${gs.length}건 모두 보기`); b.onclick = () => { mode = 'graph'; draw(); L.scrollTop = 0; }; L.append(b); } if (picked) L.append(econ(picked)); }
@@ -220,6 +222,6 @@ function draw() {
 }
 
 let first = 'game'; try { first = localStorage.getItem(PREF) === 'news' ? 'news' : 'game'; } catch { /* 처음이면 게임 */ }
-if (location.hash === '#graph') mode = 'graph';
-if (location.hash === '#news' || mode === 'graph') first = 'news';
+if (location.hash === '#graph') mode = 'graph'; if (location.hash === '#surge') mode = 'surge';
+if (location.hash === '#news' || mode !== 'map') first = 'news';
 show(first);
