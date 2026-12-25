@@ -6,14 +6,16 @@
   nyse.csv  예일대 국제금융센터 Old NYSE 월간 주가(1815~1925, 2021-09-04 판)
   49_Industry_Portfolios.csv  다트머스대 케네스 프렌치 자료실 49개 업종 월 수익률(1926~)
   M1109BUSM293NNBR·NASDAQCOM·SPASTT01KRM661N·SPASTT01JPM661N·DTWEXM·DTWEXBGS .csv  미국 연준 FRED
+  WTISPLC·DCOILWTICO·DHHNGSP·PCOFFOTMUSDM·PCOCOUSDM·M0477AUS000NYM267NNBR·M0477BUS000NYM267NNBR·CBBTCUSD·CBETHUSD .csv  FRED 원자재·코인 가격
 
 등급 a: 2 = 종목이 3개월 안에 2배(직접 계산 또는 기사), 1 = 업종 평균이 2배(그 안의 한 종목 이상은 2배), 0 = 업종 평균 40~99%(종목 확인 전), -1 = 기사 속 주도 업종(3개월 수치 없음)
+자산 종류 k: 없음 = 주식, m = 원자재, c = 코인, i = 인버스(시장이 떨어질 때 오르게 만든 상품)
 """
-import csv, json, math, pathlib, re, sys
+import csv, datetime, json, math, pathlib, re, sys
 
 SRC = pathlib.Path(sys.argv[1])
 OUT = pathlib.Path(__file__).resolve().parent.parent / 'tteul/news/surge.json'
-LANES = ['철도·운송', '에너지', '금·광산', '철강·건설·기계', '자동차·항공·방산', '반도체·전기·컴퓨터', '소프트웨어·통신', '바이오·화학', '소비·유통·오락', '금융·부동산']
+LANES = ['철도·운송', '에너지', '금·광산', '철강·건설·기계', '자동차·항공·방산', '반도체·전기·컴퓨터', '소프트웨어·통신', '바이오·화학', '소비·유통·오락', '금융·부동산', '식량·고무', '코인', '인버스']
 IND = {  # 업종 약자: (이름, 갈래)
     'Trans': ('운송', 0), 'Oil': ('석유·가스', 1), 'Coal': ('석탄', 1), 'Util': ('전력·가스 공급', 1), 'Gold': ('귀금속 광산', 2), 'Mines': ('비철 광산', 2),
     'Steel': ('철강', 3), 'Mach': ('기계', 3), 'FabPr': ('금속 가공', 3), 'BldMt': ('건축 자재', 3), 'Cnstr': ('건설', 3),
@@ -96,8 +98,58 @@ def industries():
             i = e + 1
 
 
-def news(ym, c, g, f, v, s, t=None, to=None, a=2):
-    return {'ym': ym, 'c': c, 'g': g, 'f': f, 'v': v, 'a': a, 's': s, **({'t': t} if t else {}), **({'to': to} if to else {})}
+def small_firms(have):
+    """회사마다 같은 비중으로 평균한 업종 수익률이 석 달에 2배인 때. 평균이 2배면 2배 넘게 오른 종목이 하나는 있다."""
+    lines = (SRC / '49_Industry_Portfolios.csv').read_text().split('\n')
+    i = next(k for k, l in enumerate(lines) if 'Average Equal Weighted Returns -- Monthly' in l)
+    names, ret = [x.strip() for x in lines[i + 1].split(',')][1:], []
+    for l in lines[i + 2:]:
+        p = l.split(',')
+        if not re.fullmatch(r'\s*\d{6}\s*', p[0]):
+            break
+        ret.append((p[0].strip(), [float(x) for x in p[1:]]))
+    order = lambda ym: int(ym[:4]) * 12 + int(ym[-2:])
+    for j, n in enumerate(names):
+        run = []
+        for i in range(2, len(ret) + 1):
+            v = [ret[k][1][j] for k in (i - 2, i - 1, i)] if i < len(ret) else [-99]
+            up = math.prod(1 + x / 100 for x in v) - 1 if min(v) > -99 else 0
+            if up >= 1:
+                run.append((up, ret[i][0]))
+            elif run:
+                (up, d), run = max(run), []
+                ko, g = IND[n] if n in IND else (None, None)
+                near = [e for e in have if e['f'] == ko and e['a'] == 1 and abs(order(e['ym']) - order(d)) <= 3]
+                if ko and not near:
+                    yield {'ym': f'{d[:4]}-{d[4:]}', 'c': 'us', 'g': g, 'f': ko, 'v': round(up * 100), 'a': 1, 's': 'french', 'q': 1}
+
+
+PRICES = [  # FRED 이름, 우리말 이름, 갈래, 종류, 단위, 이 날짜부터·앞까지만
+    ('WTISPLC', '석유(미국 원유)', 1, 'm', '달러', '', '1986-01-02'), ('DCOILWTICO', '석유(미국 원유)', 1, 'm', '달러', '', '9'), ('DHHNGSP', '천연가스(미국)', 1, 'm', '달러', '', '9'),
+    ('M0477AUS000NYM267NNBR', '고무', 10, 'm', '센트', '1900', '1913'), ('M0477BUS000NYM267NNBR', '고무', 10, 'm', '센트', '', '9'),
+    ('PCOFFOTMUSDM', '커피', 10, 'm', '센트', '', '9'), ('PCOCOUSDM', '코코아', 10, 'm', '달러', '', '9'),
+    ('CBBTCUSD', '비트코인', 11, 'c', '달러', '', '9'), ('CBETHUSD', '이더리움', 11, 'c', '달러', '', '9'),
+]
+
+
+def prices():
+    """원자재와 코인: 92일 안의 가장 낮은 값과 견줘 2배가 된 구간마다 가장 크게 오른 날 하나."""
+    for f, ko, g, kind, unit, since, stop in PRICES:
+        p = [(datetime.date.fromisoformat(d), float(v)) for d, v in list(csv.reader(open(SRC / f'{f}.csv')))[1:] if v not in ('', '.') and since <= d < stop and float(v) > 0]
+        monthly, run = (p[1][0] - p[0][0]).days > 20, []
+        for d, v in [*p, (datetime.date(2999, 1, 1), 0)]:
+            if run and (d - run[-1][1]).days > 100:
+                up, d1, v1, d0, v0 = max(run)
+                run = []
+                day = (lambda x: f'{x.year}년 {x.month}월') if monthly else (lambda x: f'{x.year}년 {x.month}월 {x.day}일')
+                yield {'ym': f'{d1:%Y-%m}', 'c': 'w', 'g': g, 'f': ko, 'v': round(up * 100 - 100), 'a': 2, 'k': kind, 's': 'fred:' + f, 't': f'{day(d0)} {v0:,.4g}{unit}에서 {day(d1)} {v1:,.4g}{unit}' if v1 < 1000 else f'{day(d0)} {v0:,.0f}{unit}에서 {day(d1)} {v1:,.0f}{unit}'}
+            low = min(((w, e) for e, w in p if 0 < (d - e).days <= 92), default=None) if v else None
+            if low and v / low[0] >= 2:
+                run.append((v / low[0], d, v, low[1], low[0]))
+
+
+def news(ym, c, g, f, v, s, t=None, to=None, a=2, k=None):
+    return {'ym': ym, 'c': c, 'g': g, 'f': f, 'v': v, 'a': a, 's': s, **({'t': t} if t else {}), **({'to': to} if to else {}), **({'k': k} if k else {})}
 
 
 NEWS = [
@@ -114,7 +166,18 @@ NEWS = [
     news('1964-07', 'ca', 2, '윈드폴(광산)', 900, 'windfall', '18일 만에 56센트에서 5.6달러. 7월 30일 몇 시간 만에 80센트로 폭락'),
     news('1969-12', 'au', 2, '포세이돈(니켈)', 13650, 'rba', '9월 초 0.8달러에서 12월 18일 110달러'),
     news('1970-01', 'au', 2, '타스미넥스(니켈)', 1329, 'rba', '며칠 만에 2.8달러에서 종가 40달러. 광맥은 끝내 나오지 않음'),
-    news('1980-01', 'w', 2, '금값', 128, 'boe', '1979년 11월 초 372.8달러에서 1월 21일 850달러'),
+    news('1980-01', 'w', 2, '금값', 128, 'boe', '1979년 11월 초 372.8달러에서 1월 21일 850달러', k='m'),
+    news('1980-01', 'w', 2, '은값', 456, 'silver', '1979년 7월 말 약 9달러에서 1980년 1월 50달러 남짓. 여섯 달 전체의 상승률', k='m'),
+    news('2001-09', 'us', 5, '인비전(공항 보안 검색 장비)', 221, 'invision', '9월 10일 3.11달러에서 9·11 테러 며칠 뒤 10달러 넘음'),
+    *[news('2003-06', 'us', g, f, v, 'forbes03', '2003년 2분기 상승률') for g, f, v in [(0, 'AMR(아메리칸 항공 모회사)', 424), (6, 'NTL(케이블 통신)', 288), (6, '아바야(통신 장비)', 217), (6, '소후닷컴(인터넷)', 211), (5, '코넥산트(반도체)', 181), (9, '아메리크레딧(자동차 대출)', 159), (5, '앰코(반도체 조립)', 155), (5, '샌디스크(메모리)', 141)]],
+    news('2008-04', 'w', 10, '쌀', 150, 'rice08', '2008년 1월에서 4월 사이 2.5배. 베트남·태국 등의 수출 제한이 이어진 때', k='m'),
+    news('2009-05', 'us', 8, '시리우스XM(위성 라디오)', 700, 'fool09', '2009년 봄 저점 0.05달러에서 5월 초 0.4달러. 금융위기 뒤 반등'),
+    news('2011-06', 'w', 11, '비트코인', 3091, 'btc11', '2월 1달러에서 6월 31.91달러. 넉 달 전체의 상승률', k='c'),
+    news('2013-04', 'w', 11, '비트코인', 432, 'btc13', '50달러 아래에서 며칠 만에 266달러', k='c'),
+    news('2016-11', 'us', 0, '드라이십스(해운)', 1725, 'drys', '나흘 만에 약 4달러에서 11월 15일 종가 73달러. 주식 병합 뒤 공매도 쏠림'),
+    news('2018-09', 'us', 7, '틸레이(대마)', 1159, 'tilray', '7월 19일 공모가 17달러에서 9월 19일 종가 214.06달러'),
+    news('2020-03', 'us', 12, '석유·가스 회사 인버스(DRIP)', 400, 'inv20', '2020년 1분기 상승률 399.5%. 코로나와 유가 폭락으로 석유 회사 주가가 떨어진 때', k='i'),
+    news('2020-06', 'kr', 4, '빅텍(방산)', 200, 'hk2006', '10거래일 만에 3배. 남북 관계가 나빠진 때이며, 기사 제목의 수치만 확인함'),
     news('1998-12', 'us', 8, '이베이', 474, 'ebay', '3분기 최고가와 4분기 최고가를 견준 최소 상승률'),
     news('1998-12', 'us', 6, '야후', 109, 'yahoo', '3분기 최고가와 4분기 최고가를 견준 최소 상승률'),
     news('1999-12', 'us', 6, '야후', 134, 'yahoo', '3분기 최고가와 4분기 최고가를 견준 최소 상승률'),
@@ -172,6 +235,18 @@ NEWS = [
     news('2026-09', 'ca', 2, '벤즈마이닝(금)', 118, 'ms26b'),
 ]
 SOURCES = {
+    'silver': ['위키백과, 은의 목요일(1980년)', 'https://en.wikipedia.org/wiki/Silver_Thursday'],
+    'invision': ['와이엇 리서치, 인비전 주가', 'https://www.wyattresearch.com/investing/invision-shares-handed-investors-1507-percent-profits/'],
+    'forbes03': ['포브스, 2003년 2분기 상승률 상위', 'https://www.forbes.com/2003/07/01/cz_tm_0701sfnew.html'],
+    'rice08': ['BSI 이코노믹스, 2007~2008년 쌀 시장 위기', 'https://bsi-economics.org/the-2007-2008-crisis-the-rice-market/'],
+    'fool09': ['모틀리풀, 2009년 5월 3배 넘게 오른 주식', 'https://www.fool.com/investing/high-growth/2009/05/05/4-stocks-that-have-more-than-tripled.aspx'],
+    'btc11': ['데이브 매뉴얼, 비트코인 가격 역사', 'https://www.davemanuel.com/bitcoin-price-history.php'],
+    'btc13': ['IB타임스, 2013년 11월 비트코인 1천 달러', 'https://www.ibtimes.co.uk/bitcoin-value-thousand-dollars-record-mt-gox-525614'],
+    'drys': ['나스닥닷컴, 2016년 11월 드라이십스', 'https://www.nasdaq.com/articles/why-dryships-drys-over-2500-percent-2016-11-16'],
+    'tilray': ['BIV, 2018년 9월 틸레이', 'https://biv.com/article/2018/09/bc-based-cannabis-grower-tilray-shares-soar-1159-during-first-two-months-nasdaq'],
+    'inv20': ['나스닥닷컴, 2020년 1분기 인버스 상품 상위', 'https://www.nasdaq.com/articles/6-best-performing-inverse-etfs-of-q1-2020-04-01'],
+    'hk2006': ['한국경제, 2020년 6월 빅텍', 'https://www.hankyung.com/article/202006210511i'],
+    **{'fred:' + p[0]: [f'미국 연준 FRED, {p[1]} 가격(직접 계산)', 'https://fred.stlouisfed.org/series/' + p[0]] for p in PRICES},
     'fntimes': ['한국금융신문, 20세기 한국 증시 10대 히트주', 'https://m.fntimes.com/html/view.php?ud=10224'],
     'hk9905': ['한국일보, 1999년 5월 코스닥 벤처 투자사 급등', 'https://www.hankookilbo.com/news/article/199905180095216170'],
     'hk9909': ['한국일보, 1999년 9월 평화은행 우선주', 'https://www.hankookilbo.com/news/article/199909290028301364'],
@@ -249,7 +324,8 @@ def back(name, files, least):
 
 
 def main():
-    ev = sorted([*nyse(), *industries(), *NEWS], key=lambda e: e['ym'])
+    ind = list(industries())
+    ev = sorted([*nyse(), *ind, *small_firms(ind), *prices(), *NEWS], key=lambda e: e['ym'])
     assert all(e['s'] in SOURCES for e in ev)
     # 큰 줄기: 10년마다 석 달 상승률이 가장 높았던 미국 분야. 1925년까지는 종목, 1926년부터는 회사가 15곳 이상인 업종끼리 견준다
     route = []
@@ -262,9 +338,9 @@ def main():
         back('다우', [('M1109BUSM293NNBR', None)], .2), back('나스닥', [('NASDAQCOM', None)], .25), back('한국 지수', [('SPASTT01KRM661N', None)], .25), back('일본 지수', [('SPASTT01JPM661N', None)], .2),
         back('달러', [('DTWEXM', '2006-01'), ('DTWEXBGS', None)], .05)]}
     data['back'].insert(4, {'n': '상하이 지수', 'least': 100, 'e': [['1992-05', 132]]})  # 5월 21일 가격제한 폐지 뒤 나흘. 이 구간만 확인함(출처 sh92)
-    # 종목 자료가 얼마나 있는지: all = 전 종목 계산, some = 찾아낸 사례와 업종 평균만. 적지 않은 해는 자료 없음
-    data['cover'] = {'us': [[1900, 1926, 'all'], [1926, 1936, 'some'], [1954, 2027, 'some']], 'kr': [[1962, 1963, 'some'], [1975, 1979, 'some'], [1986, 1990, 'some'], [1992, 1993, 'some'], [1999, 2012, 'some'], [2015, 2027, 'some']],
-                     'ca': [[1964, 1965, 'some'], [2026, 2027, 'some']], 'au': [[1969, 1971, 'some']], 'hk': [[1999, 2000, 'some']], 'w': [[1979, 1981, 'some']]}
+    # 종목 자료가 얼마나 있는지: all = 전 종목 계산, some = 찾아낸 사례와 업종 평균만(w는 원자재·코인). 적지 않은 해는 자료 없음
+    data['cover'] = {'us': [[1900, 1926, 'all'], [1926, 1944, 'some'], [1954, 2027, 'some']], 'kr': [[1962, 1963, 'some'], [1975, 1979, 'some'], [1986, 1990, 'some'], [1992, 1993, 'some'], [1999, 2012, 'some'], [2015, 2027, 'some']],
+                     'ca': [[1964, 1965, 'some'], [2026, 2027, 'some']], 'au': [[1969, 1971, 'some']], 'hk': [[1999, 2000, 'some']], 'w': [[1900, 2027, 'some']]}
     OUT.write_text(json.dumps(data, ensure_ascii=False, separators=(',', ':')), 'utf-8')
     print(len(ev), {a: sum(e['a'] == a for e in ev) for a in (2, 1, 0, -1)}, OUT.stat().st_size, 'B')
     print(route)
