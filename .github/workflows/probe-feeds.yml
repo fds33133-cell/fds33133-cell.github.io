@@ -1,0 +1,13 @@
+name: probe-feeds
+on:
+  push:
+    branches: [claude/probe-feeds]
+permissions:
+  contents: read
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v7
+      - run: python3 tools/probe_feeds.py
