@@ -727,7 +727,7 @@ export function createWorld(box, api) {
   const camPos = new THREE.Vector3(), look = new THREE.Vector3(), v3 = new THREE.Vector3(); let camYaw = 0.6, camDist = 10, camPitch = 0.86, tourK = 0;
   const FOG0 = scene.fog.near, FOG1 = scene.fog.far, TOUR_PITCH = 1.0;      // 감상 모드는 조금 더 위에서 내려다본다
   let lastLive = 0, lastT = performance.now(), fpsT = lastT;
-  function draw(now) { requestAnimationFrame(draw); if (!document.hidden) frame(now); }      // 화면이 가려지면 그리지 않는다(배터리)
+  function draw(now) { requestAnimationFrame(draw); if (!document.hidden && !document.body.classList.contains('newsmode')) frame(now); }      // 화면이 가려지거나 정보수집 탭이면 그리지 않는다(배터리)
   function frame(now) {
     if (st.paused) return;
     const dt = Math.max(0, Math.min(0.1, (now - lastT) / 1000)); lastT = now; st.frames++;

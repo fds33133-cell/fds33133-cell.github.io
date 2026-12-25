@@ -1,0 +1,31 @@
+# 세계 소식 모으기: 3시간마다 RSS를 읽어 world-news 가지에 world.json 한 장만 올린다(사이트 본체와 게임은 건드리지 않는다).
+name: 세계 소식 모으기
+on:
+  schedule:
+    - cron: '17 */3 * * *'
+  workflow_dispatch:
+  push:
+    paths: ['tools/world_news.py', '.github/workflows/world-news.yml', 'tteul/news/countries.json']
+permissions:
+  contents: write
+concurrency: world-news
+jobs:
+  collect:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+      - name: 모으기
+        run: |
+          mkdir out
+          curl -fsSL "https://raw.githubusercontent.com/$GITHUB_REPOSITORY/world-news/world.json" -o prev.json || true
+          python3 tools/world_news.py out/world.json --prev prev.json
+      - name: world-news 가지에 올리기
+        run: |
+          cd out
+          git init -q -b world-news
+          git config user.name github-actions
+          git config user.email 41898282+github-actions[bot]@users.noreply.github.com
+          git add world.json
+          git commit -qm "세계 소식 $(date -u +%FT%RZ)"
+          git push -f "https://x-access-token:${{ github.token }}@github.com/$GITHUB_REPOSITORY" world-news
