@@ -1,0 +1,613 @@
+{
+ "date": "2026-12-24",
+ "note": "처음 바탕으로 넣은 자료: 11월 세계사 트리거와 경제 급변 지도(12월 23일까지 사건)",
+ "items": [
+  {
+   "title": "트럼프 \"칩 수출통제법은 대규모 무역전쟁 부를 수도\" — 서명 유보, 칩주 반등",
+   "src": "Yahoo Finance",
+   "url": "https://finance.yahoo.com/markets/live/stock-market-today-wednesday-december-23-dow-sp-500-nasdaq-090642629.html",
+   "date": "2026-12-23",
+   "c": [
+    "us"
+   ]
+  },
+  {
+   "title": "AI 칩 수출통제법 의회 통과(하원 331-0) — 칩주 급락",
+   "src": "Premarket Daily",
+   "url": "https://premarketdaily.com/2026/12/22/congress-sends-chip-export-controls-to-trump-as-nvidia-leads-tech-selloff/",
+   "date": "2026-12-22",
+   "c": [
+    "us"
+   ]
+  },
+  {
+   "title": "S&P 500 4일 연속 상승(7,349), 10년물 5.01%로 다시 5% 위",
+   "src": "CP24 (AP)",
+   "url": "https://www.cp24.com/news/money/2026/12/21/us-stocks-roll-to-another-gain-and-wall-streets-longest-winning-streak-since-october/",
+   "date": "2026-12-21",
+   "c": [
+    "us"
+   ]
+  },
+  {
+   "title": "미 증시 3일 연속 상승 — 17일 나스닥 +4.14%·엔비디아 +11.75%, 18일 S&P 7,301(+1.46%)",
+   "src": "Yahoo Finance",
+   "url": "https://finance.yahoo.com/markets/live/stock-market-today-friday-december-18-dow-sp-500-nasdaq-micron-141321197.html",
+   "date": "2026-12-18",
+   "c": [
+    "us"
+   ]
+  },
+  {
+   "title": "상무부 \"법안 통과되면 단호히 조치\" — 희토류 통제 재개 거론",
+   "src": "StockAnalysis",
+   "url": "https://stockanalysis.com/news/china-countermeasures-us-chip-export-bill/",
+   "date": "2026-12-22",
+   "c": [
+    "cn"
+   ]
+  },
+  {
+   "title": "중국 상무부 \"미국은 잘못된 수출통제 즉시 멈춰야\"",
+   "src": "TMGM Daily Financial Breakfast 22 Dec 20",
+   "url": "https://tmgm.com/en/analysis/market-insight/morning-brief-2026-12-21",
+   "date": "2026-12-22",
+   "c": [
+    "cn"
+   ]
+  },
+  {
+   "title": "LPR 19개월째 동결 — 1년 3.00%, 5년 3.50%",
+   "src": "Anadolu (anews)",
+   "url": "https://www.anews.com.tr/economy/2026/12/21/china-holds-benchmark-lending-rates-steady-for-19th-straight-month",
+   "date": "2026-12-21",
+   "c": [
+    "cn"
+   ]
+  },
+  {
+   "title": "중국 상무부 \"무역휴전 추가 연장 이행\" — 기간 미발표, 트럼프 \"범용 반도체 수출 확대 의향\"",
+   "src": "Seoul Economic Daily",
+   "url": "https://en.sedaily.com/world/2026/12/17/trump-signals-wider-chip-exports-china-to-extend-trade-truce",
+   "date": "2026-12-17",
+   "c": [
+    "cn"
+   ]
+  },
+  {
+   "title": "일본은행 1.25%→1.5% 인상(1995년 이후 최고), 7대2 — 엔은 잠깐 강세 뒤 161엔대로 되돌림",
+   "src": "Babypips",
+   "url": "https://www.babypips.com/news/headline-boj-hiked-150-ueda-mum-future-tightening-2026-12-18",
+   "date": "2026-12-18",
+   "c": [
+    "jp"
+   ]
+  },
+  {
+   "title": "엔/달러 한때 162엔 돌파 — 단칸 대기업 제조업 심리 1991년 이후 최고, 18일 BOJ 1.5% 인상 거의 기정사실",
+   "src": "FXStreet (MUFG)",
+   "url": "https://www.fxstreet.com/news/japanese-yen-tankan-strengthens-boj-rate-hike-case-mufg-202612150658",
+   "date": "2026-12-15",
+   "c": [
+    "jp"
+   ]
+  },
+  {
+   "title": "엔/달러 161.9엔, 162엔 접근 — 참의원 식품 소비세 8%→1% 인하법 통과로 재정 우려",
+   "src": "KB Think(연합인포맥스)",
+   "url": "https://kbthink.com/news-list/view.html?newsId=20261214194241931",
+   "date": "2026-12-14",
+   "c": [
+    "jp"
+   ]
+  },
+  {
+   "title": "코스피 5,223(+0.97%) 반등 — 기관 9,596억 매수, 외국인 14일째 소폭 순매도",
+   "src": "한국경제",
+   "url": "https://www.hankyung.com/article/2026122382436",
+   "date": "2026-12-23",
+   "c": [
+    "kr"
+   ]
+  },
+  {
+   "title": "코스피 5,173(-2.21%), 외국인 1.13조원 순매도 13일째",
+   "src": "뉴데일리",
+   "url": "https://biz.newdaily.co.kr/site/data/html/2026/12/22/2026122250295.html",
+   "date": "2026-12-22",
+   "c": [
+    "kr"
+   ]
+  },
+  {
+   "title": "코스피 2.72% 오른 5,290 — 기관 1.3조 매수, 외국인은 12일째 순매도",
+   "src": "아시아경제",
+   "url": "https://view.asiae.co.kr/article/2026122116025795689",
+   "date": "2026-12-21",
+   "c": [
+    "kr"
+   ]
+  },
+  {
+   "title": "코스피 2.26% 오른 5,153.66 — 외국인은 10일째 순매도",
+   "src": "Businesskorea",
+   "url": "https://www.businesskorea.co.kr/news/articleView.html?idxno=284045",
+   "date": "2026-12-17",
+   "c": [
+    "kr"
+   ]
+  },
+  {
+   "title": "연료 부족에 공공부문 주 4일 근무 도입",
+   "src": "Wikipedia",
+   "url": "https://en.wikipedia.org/wiki/2026_Iran_war_fuel_crisis",
+   "date": "2026-12-07",
+   "c": [
+    "lk"
+   ]
+  },
+  {
+   "title": "경유 리터당 29.94→50.54바트로 69% 상승",
+   "src": "Wikipedia",
+   "url": "https://en.wikipedia.org/wiki/2026_Iran_war_fuel_crisis",
+   "date": "2026-12-07",
+   "c": [
+    "th"
+   ]
+  },
+  {
+   "title": "연료 배급제 — 구호 물류까지 차질",
+   "src": "CP24",
+   "url": "https://www.cp24.com/news/world/2026/11/27/un-warns-hunger-will-deepen-in-the-middle-east-as-war-fuel-costs-and-aid-cuts-collide/",
+   "date": "2026-11-27",
+   "c": [
+    "ss"
+   ]
+  },
+  {
+   "title": "러시아 중앙은행 14% 세 번째 동결 — \"인상 필요성 검토\" 언급, 물가 7.8%",
+   "src": "The Moscow Times",
+   "url": "https://www.themoscowtimes.com/2026/12/18/russian-central-bank-holds-key-rate-at-14-warns-of-possible-hikes-a812565",
+   "date": "2026-12-18",
+   "c": [
+    "ru"
+   ]
+  },
+  {
+   "title": "트럼프 \"푸틴, 연말연시 두 차례 임시 휴전 동의\" — 12/31~1/2, 1/6~1/8",
+   "src": "IBTimes UK",
+   "url": "https://www.ibtimes.co.uk/trump-xi-2026-g20-summit-trade-ukraine-1838564",
+   "date": "2026-12-14",
+   "c": [
+    "ru"
+   ]
+  },
+  {
+   "title": "11월 화석연료 수출수입 일 6.89억 유로로 7% 감소, 수출물량 2022년 1월 이후 최저",
+   "src": "CREA – November 2026 monthly analysis of",
+   "url": "https://energyandcleanair.org/november-2026-monthly-analysis-of-russian-fossil-fuel-exports-and-sanctions/",
+   "date": "2026-12-11",
+   "c": [
+    "ru"
+   ]
+  },
+  {
+   "title": "후티, 사우디 지잔 산업항 부두 공격(1명 사망) — 걸프 밖 홍해까지 위험 확산",
+   "src": "Nation Thailand",
+   "url": "https://www.nationthailand.com/news/world/40074861",
+   "date": "2026-12-21",
+   "c": [
+    "sa"
+   ]
+  },
+  {
+   "title": "혁명수비대 \"유조선 2척 기뢰 피격·화재\" 주장(12-20) — 독립 확인 없음, 날씨 운항 정지 뒤 재개",
+   "src": "TASS",
+   "url": "https://tass.com/world/2238529",
+   "date": "2026-12-20",
+   "c": [
+    "sa"
+   ]
+  },
+  {
+   "title": "브렌트 12-18 정산 90.02달러(+0.40%), 주간 +5.5% — 12-08 이후 처음 90달러 위 마감",
+   "src": "The National",
+   "url": "https://www.thenationalnews.com/business/energy/2026/12/19/oil-prices-post-5-per-cent-weekly-gain-as-iran-escalates-hormuz-attacks/",
+   "date": "2026-12-19",
+   "c": [
+    "sa"
+   ]
+  },
+  {
+   "title": "브렌트 89.49달러, 한 주 +5% 이상 — 17일 피격 8척 중 6척이 원유선",
+   "src": "Business Recorder (Reuters)",
+   "url": "https://www.brecorder.com/news/40454232/oil-heads-for-5-weekly-gain-as-middle-east-tanker-attacks-reboot-risk-premium",
+   "date": "2026-12-18",
+   "c": [
+    "sa"
+   ]
+  },
+  {
+   "title": "LNG 수출 전쟁 전 대비 -56% — 손상 트레인 복구는 2029년 말",
+   "src": "Oil & Gas 360 – Qatar LNG disruptions co",
+   "url": "https://www.oilandgas360.com/qatar-lng-disruptions-could-reshape-global-gas-markets-through-2029/",
+   "date": "2026-12-08",
+   "c": [
+    "qa"
+   ]
+  },
+  {
+   "title": "트럼프 \"이란에 당장 행동 계획 없다\" — 브렌트 약 3% 내려 91달러 안팎",
+   "src": "Admiral Markets",
+   "url": "https://admiralmarkets.com/analytics/traders-blog/oil-price-today-23-december-2026",
+   "date": "2026-12-23",
+   "c": [
+    "ir"
+   ]
+  },
+  {
+   "title": "12월 선박 공격 35척(월간 최다), 브렌트 93.90달러(+3.63%)",
+   "src": "Tilt",
+   "url": "https://tilt.now/news/story/2026-12-22-brent-crude-settles-3-63-higher-after-iran-hits-record-35-263uy9tucdnlkotg0c59jzno2",
+   "date": "2026-12-22",
+   "c": [
+    "ir"
+   ]
+  },
+  {
+   "title": "이란, 해협 밖 해상 환적(STS) 유조선까지 공격 확대 — 브렌트 90.61달러",
+   "src": "Nation Thailand",
+   "url": "https://www.nationthailand.com/news/world/40074861",
+   "date": "2026-12-21",
+   "c": [
+    "ir"
+   ]
+  },
+  {
+   "title": "혁명수비대 \"유조선 2척 기뢰 피격·화재\" 주장(12-20) — 독립 확인 없음, 날씨 운항 정지 뒤 재개",
+   "src": "TASS",
+   "url": "https://tass.com/world/2238529",
+   "date": "2026-12-20",
+   "c": [
+    "ir"
+   ]
+  },
+  {
+   "title": "셰켈 직전 회의 이후 달러 대비 -7.6% 급락, 기준금리 3.25% 동결",
+   "src": "Bank of Israel – Monetary Committee keep",
+   "url": "https://boi.org.il/en/communication-and-publications/press-releases/the-monetary-committee-decides-on-november-23-2026-to-keep-the-interest-rate-unchanged-at-325-percent/",
+   "date": "2026-11-23",
+   "c": [
+    "il"
+   ]
+  },
+  {
+   "title": "리라 달러당 51.1 사상 최저, 기준금리 36% 동결 — 11월 물가 30.08%로 재상승",
+   "src": "The Star (Xinhua) – Türkiye holds key ra",
+   "url": "https://www.thestar.com.my/news/world/2026/12/12/roundup-trkiye-holds-key-rate-at-36-pct-as-energy-shock-clouds-inflation-outlook",
+   "date": "2026-12-11",
+   "c": [
+    "tr"
+   ]
+  },
+  {
+   "title": "ECB 25bp 인상 — 예금금리 2.75%, 올해 세 번째",
+   "src": "Euronews",
+   "url": "https://www.euronews.com/2026/12/17/ecb-raises-interest-rates-for-third-time-in-2026-as-energy-shock-keeps-inflation-high",
+   "date": "2026-12-17",
+   "c": [
+    "de"
+   ]
+  },
+  {
+   "title": "가스 저장률 56.5% — 11월 1일 목표 70% 미달, 한겨울 수급 경계",
+   "src": "S&P Global – Germany gas supply risk low",
+   "url": "https://www.spglobal.com/energy/en/news-research/latest-news/natural-gas/112426-germany-gas-supply-risk-low-amid-mild-weather-forecast-bnetza",
+   "date": "2026-11-24",
+   "c": [
+    "de"
+   ]
+  },
+  {
+   "title": "ECB 25bp 인상 — 예금금리 2.75%, 올해 세 번째",
+   "src": "Euronews",
+   "url": "https://www.euronews.com/2026/12/17/ecb-raises-interest-rates-for-third-time-in-2026-as-energy-shock-keeps-inflation-high",
+   "date": "2026-12-17",
+   "c": [
+    "fr"
+   ]
+  },
+  {
+   "title": "국채 10년물 10월 5% 돌파(2002년 이후 최고) 후 12월 4.4%대로 진정",
+   "src": "Trading Economics – French 10-Year Bond ",
+   "url": "https://tradingeconomics.com/france/government-bond-yield/news/589189",
+   "date": "2026-12-12",
+   "c": [
+    "fr"
+   ]
+  },
+  {
+   "title": "BoE 5대4로 4.00% 동결 — 시장 예상(인상 80%) 빗나감",
+   "src": "Newshub",
+   "url": "https://www.newshub.co.uk/economy/2026/12/17/bank-of-england-holds-rates-at-4-by-a-single-vote/",
+   "date": "2026-12-17",
+   "c": [
+    "uk"
+   ]
+  },
+  {
+   "title": "ECB 25bp 인상 — 예금금리 2.75%, 올해 세 번째",
+   "src": "Euronews",
+   "url": "https://www.euronews.com/2026/12/17/ecb-raises-interest-rates-for-third-time-in-2026-as-energy-shock-keeps-inflation-high",
+   "date": "2026-12-17",
+   "c": [
+    "it"
+   ]
+  },
+  {
+   "title": "스태그플레이션 신호 — 3분기 성장 0.0%, 물가 5.6%로 유로존 3위",
+   "src": "Banca d'Italia – The Italian Economy in ",
+   "url": "https://www.bancaditalia.it/pubblicazioni/economia-italiana-in-breve/2026/eib_dicembre_2026_en.pdf?language_id=1",
+   "date": "2026-12-01",
+   "c": [
+    "it"
+   ]
+  },
+  {
+   "title": "브라질, G20 도럴 선언 거부 — 미 301조 12.5% 관세에 반발",
+   "src": "Latin Times",
+   "url": "https://www.latintimes.com/g20-summit-brazil-rejects-doral-declaration-trump-xi-truce-602874",
+   "date": "2026-12-16",
+   "c": [
+    "br"
+   ]
+  },
+  {
+   "title": "Selic 13.75% 2회 연속 동결 — 10월 대선 후 헤알 약세·성장 둔화",
+   "src": "Suno – Copom mantém Selic em 13,75%",
+   "url": "https://www.suno.com.br/noticias/copom-mantem-selic-dezembro-2026/",
+   "date": "2026-12-09",
+   "c": [
+    "br"
+   ]
+  },
+  {
+   "title": "밀레이 3년 — 빈곤율 32.3%로 재상승, 순외환보유액(SDR 제외) -43억 달러",
+   "src": "Buenos Aires Times – Three years on, Mil",
+   "url": "https://batimes.com.ar/news/economy/three-years-on-mileis-economic-model-under-scrutiny.phtml",
+   "date": "2026-12-10",
+   "c": [
+    "ar"
+   ]
+  },
+  {
+   "title": "루피아 달러당 18,395 사상 최저, 에너지보조금 500조 루피아 — 5년 만의 연료가 인상 검토",
+   "src": "NST (Reuters) – Indonesia considers subs",
+   "url": "https://www.nst.com.my/amp/business/economy/2026/11/1587008/indonesia-considers-subsidised-fuel-price-hike-fiscal-pressure",
+   "date": "2026-11-27",
+   "c": [
+    "id"
+   ]
+  },
+  {
+   "title": "루피 달러당 92.95 — 원유 90% 수입국, 호르무즈 기뢰 보도에 유가 반등",
+   "src": "ThePrint (PTI) – Rupee drops 53 paise to",
+   "url": "https://theprint.in/economy/rupee-drops-53-paise-to-settle-at-92-95-against-us-dollar/3115862/",
+   "date": "2026-12-02",
+   "c": [
+    "in"
+   ]
+  },
+  {
+   "title": "RBI 기준금리 50bp 인상(6.00%) — 물가 6.1%로 허용 상한 돌파",
+   "src": "RBI – Monetary Policy Statement, 2–4 Dec",
+   "url": "https://www.rbi.org.in/scripts/FS_PressRelease.aspx?prid=64116",
+   "date": "2026-12-04",
+   "c": [
+    "in"
+   ]
+  },
+  {
+   "title": "IMF '연료보조금 폐지' 요구 — 오토바이·릭샤 주간 500루피 쿠폰 존폐 기로",
+   "src": "Arab News Pakistan – IMF reiterates Paki",
+   "url": "https://www.arabnews.pk/pakistan/imf-reiterates-pakistan-should-phase-out-fuel-subsidy-says-future-support-should-be-%E2%80%98limited%E2%80%99-3007005",
+   "date": "2026-11-14",
+   "c": [
+    "pk"
+   ]
+  },
+  {
+   "title": "물가 7.97%로 52개월 만에 8% 아래 — 비식품 9.26%, LNG 부족·정전은 지속 위험",
+   "src": "bdnews24 – 11월 물가 7.97%",
+   "url": "https://bdnews24.com/economy/23dyjiun0w",
+   "date": "2026-12-07",
+   "c": [
+    "bd"
+   ]
+  },
+  {
+   "title": "BSP 12월 17일 25bp 인상, 기준금리 5.75% — 5회 연속, 누적 150bp",
+   "src": "Business Today",
+   "url": "https://www.businesstoday.com.my/2026/12/17/philippines-central-bank-raises-key-interest-rates-to-5-75/",
+   "date": "2026-12-17",
+   "c": [
+    "ph"
+   ]
+  },
+  {
+   "title": "이집트 중앙은행 예금 20%·대출 21% 동결",
+   "src": "Rio Times",
+   "url": "https://www.riotimesonline.com/egypt-interest-rate-decision-december-2026/",
+   "date": "2026-12-17",
+   "c": [
+    "eg"
+   ]
+  },
+  {
+   "title": "연료가 올해 두 번째 인상(9~10%) + 11월 물가 14.3%로 급반등",
+   "src": "Al Jazeera – Why has Egypt raised petrol",
+   "url": "https://aljazeera.com/news/2026/12/10/why-has-egypt-raised-petrol-prices-by-10-percent-again",
+   "date": "2026-12-10",
+   "c": [
+    "eg"
+   ]
+  },
+  {
+   "title": "중앙은행 12월 17일 회의 — 예금금리 20%, 파운드 달러당 약 54",
+   "src": "Enterprise – Egypt's urban inflation slo",
+   "url": "https://enterpriseam.com/egypt/2026/11/10/egypts-urban-inflation-slowed-to-12-7-in-october-despite-non-food-momentum/",
+   "date": "2026-12-17",
+   "c": [
+    "eg"
+   ]
+  },
+  {
+   "title": "헤드라인 물가 14.06%로 하락했지만 식품물가 19.13%로 상승, 북부는 '최고위험' 기아 핫스팟",
+   "src": "AllAfrica (ThisDay) – Nigeria inflation ",
+   "url": "https://allafrica.com/stories/202611180364.html",
+   "date": "2026-11-27",
+   "c": [
+    "ng"
+   ]
+  },
+  {
+   "title": "SARB 7.25% 동결(4대3), 물가 5.2%로 2년 반 만의 최고권",
+   "src": "TimesLIVE – SARB holds rate at 7.25% des",
+   "url": "https://www.timeslive.co.za/news/south-africa/2026-11-19-sarb-holds-rate-at-725-despite-seeing-upside-risks-to-inflation/",
+   "date": "2026-11-19",
+   "c": [
+    "za"
+   ]
+  },
+  {
+   "title": "휘발유 리터당 226.96실링 동결 — 46억 실링 기금 투입으로 인상 억제, 12월 15일 재산정",
+   "src": "The Standard – No relief for motorists a",
+   "url": "https://standardmedia.co.ke/business/article/2001562270/no-relief-for-motorists-as-fuel-prices-remain-unchanged",
+   "date": "2026-11-14",
+   "c": [
+    "ke"
+   ]
+  },
+  {
+   "title": "미국과 이란은 4월 휴전, 6월 양해각서를 맺었으나 7월 이란군의 상선 공격으로 충돌이 다시 시작됐다",
+   "src": "Al Jazeera",
+   "url": "https://www.aljazeera.com/news/2026/7/13/oil-prices-jump-as-us-and-iran-trade-attacks-over-strait-of-hormuz",
+   "date": "2026-07-13",
+   "c": [
+    "us",
+    "ir"
+   ],
+   "f": [
+    "호르무즈 해협 충돌과 에너지 충격"
+   ]
+  },
+  {
+   "title": "브렌트유는 10월 말 배럴당 116달러를 넘었다가 11월 상반기 평균 약 96달러로 내려왔다",
+   "src": "S&P Global 11월 전망 · Al Jazeera",
+   "url": "https://www.spglobal.com/market-intelligence/en/news-insights/research/2026/11/global-economic-outlook-november-2026",
+   "date": "2026-11-18",
+   "c": [],
+   "f": [
+    "호르무즈 해협 충돌과 에너지 충격"
+   ]
+  },
+  {
+   "title": "11/12 이란군이 해협에서 유조선 4척이 폭발로 피격됐다고 발표(로이터는 확인하지 못함)",
+   "src": "GV Wire(로이터 전재)",
+   "url": "https://gvwire.com/2026/11/12/oil-gains-over-1-on-strait-of-hormuz-shipping-disruptions-russia-tensions/",
+   "date": "2026-11-12",
+   "c": [
+    "us",
+    "ir"
+   ],
+   "f": [
+    "호르무즈 해협 충돌과 에너지 충격"
+   ]
+  },
+  {
+   "title": "11/7 케심섬·호르무즈 피격과 중재 시도 보도(제목만 확인)",
+   "src": "Al Jazeera(드라이브 브리핑 5번 표)",
+   "url": "https://aljazeera.com/news/2026/11/7/qeshm-island-and-hormuz-hit-as-mediators-try-to-prevent-us-iran-escalation",
+   "date": "2026-11-07",
+   "c": [
+    "us",
+    "ir"
+   ],
+   "f": [
+    "호르무즈 해협 충돌과 에너지 충격"
+   ]
+  },
+  {
+   "title": "유럽중앙은행이 9/10 정책금리를 0.25%p 올려 예치금리가 2.50%가 됐고, 에너지 가격 때문에 물가가 2027년까지 목표를 웃돌 수 있다고 경고했다",
+   "src": "Lombard Odier · Bloomberg(BNN)",
+   "url": "https://www.bnnbloomberg.ca/business/economics/2026/09/18/major-central-banks-on-tightening-path-amid-energy-price-shock/",
+   "date": "2026-09-18",
+   "c": [
+    "de",
+    "fr",
+    "it"
+   ],
+   "f": [
+    "에너지발 물가와 세계 금리 재인상"
+   ]
+  },
+  {
+   "title": "미국 연준도 올해 금리를 올렸다(횟수는 보도가 엇갈림)",
+   "src": "S&P Global 11월 전망",
+   "url": "https://www.spglobal.com/market-intelligence/en/news-insights/research/2026/11/global-economic-outlook-november-2026",
+   "date": "2026-11-18",
+   "c": [
+    "us"
+   ],
+   "f": [
+    "에너지발 물가와 세계 금리 재인상"
+   ]
+  },
+  {
+   "title": "9월 기준 전망은 연말까지 평균 100달러 안팎",
+   "src": "Lombard Odier · S&P Global",
+   "url": "https://www.lombardodier.com/insights/2026/september/high-energy-prices-will-drive-further-monetary-tightening.html",
+   "date": "2026-11-18",
+   "c": [],
+   "f": [
+    "에너지발 물가와 세계 금리 재인상"
+   ]
+  },
+  {
+   "title": "11/3 중간선거에서 민주당이 상·하원을 모두 가져갔다(초기 보도 기준, 최종 의석은 확정 전)",
+   "src": "NPR(KUT) · NBC",
+   "url": "https://www.kut.org/politics/2026-11-03/democrats-win-full-control-of-congress-ushering-in-a-new-era-of-divided-government",
+   "date": "2026-11-03",
+   "c": [
+    "us"
+   ],
+   "f": [
+    "미국 분점 정부"
+   ]
+  },
+  {
+   "title": "반도체 주가의 변동성이 커졌고, AI 투자가 벌어들인 현금보다 빚에 더 기대는 쪽으로 옮겨 가고 있다는 진단이 나왔다",
+   "src": "The Star(11/14) · Neuberger Berman · TheStreet",
+   "url": "https://www.thestar.com.my/business/business-news/2026/11/14/ai-reckoning",
+   "date": "2026-11-14",
+   "c": [
+    "us"
+   ],
+   "f": [
+    "AI 투자 사이클의 전환"
+   ]
+  },
+  {
+   "title": "11/19 Anthropic이 상장 뒤 미국에서 거래를 시작했다는 보도(제목만 확인)",
+   "src": "Al Jazeera(드라이브 수집)",
+   "url": "https://www.aljazeera.com/economy/2026/11/19/anthropic-starts-trading-in-the-us-after-blockbuster-ipo",
+   "date": "2026-11-19",
+   "c": [
+    "us"
+   ],
+   "f": [
+    "AI 투자 사이클의 전환"
+   ]
+  }
+ ]
+}
