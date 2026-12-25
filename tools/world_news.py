@@ -30,8 +30,8 @@ def words(countries):
     out = []
     for k, cid in sorted(pairs, key=lambda p: -len(p[0])):
         ascii_word = k.isascii()
-        # 영어는 낱말 단위로(India 가 Indiana 에 걸리지 않게), 한글은 앞 글자가 한글이 아닐 때만(남수단의 수단 제외)
-        pat = rf'\b{re.escape(k)}(?!\w)' if ascii_word and k != 'Palestin' else rf'\b{re.escape(k)}' if ascii_word else rf'(?<![가-힣]){re.escape(k)}'
+        # 영어는 낱말 단위로(India 가 Indiana 에 걸리지 않게. Indian·Israeli 같은 꼴은 받는다), 한글은 앞 글자가 한글이 아닐 때만(남수단의 수단 제외)
+        pat = rf'\b{re.escape(k)}(?:ns?|is?)?(?!\w)' if ascii_word and k != 'Palestin' else rf'\b{re.escape(k)}' if ascii_word else rf'(?<![가-힣]){re.escape(k)}'
         out.append((re.compile(pat), cid))
     return out
 
@@ -44,6 +44,17 @@ def find_country(text, table):
         if m and (best is None or m.start() < best[0]):
             best = (m.start(), cid)
     return best[1] if best else None
+
+
+def bits(title):
+    """제목을 두 글자 조각 모음으로. (종합)·[속보] 같은 꼬리표는 뺀다."""
+    t = re.sub(r'\([^)]*\)|\[[^\]]*\]|\W', '', title.lower())
+    return {t[i:i + 2] for i in range(len(t) - 1)}
+
+
+def same_story(a, b):
+    """제목이 거의 같은 두 소식(고쳐 다시 낸 기사, 여러 언론사가 낸 같은 일)인지."""
+    return bool(a and b) and len(a & b) / min(len(a), len(b)) >= 0.55
 
 
 def clean(t):
@@ -107,11 +118,15 @@ def collect(feeds, countries, prev, now, get=fetch):
             report.append({'name': name, 'ok': n > 0, 'n': n})
         except Exception as e:  # 한 곳이 막혀도 나머지는 모은다
             report.append({'name': name, 'ok': False, 'n': 0, 'why': f'{type(e).__name__}: {e}'[:120]})
-    items, count = [], {}
+    items, count, told = [], {}, {}
     for it in sorted(seen.values(), key=lambda x: -x['t']):
         key = it['c'] or it['r']
         if it['t'] < now - KEEP_DAYS * 86400 or count.get(key, 0) >= PER_COUNTRY:
             continue
+        b = bits(it['title'])
+        if any(same_story(b, o) for o in told.setdefault(key, [])):
+            continue
+        told[key].append(b)
         count[key] = count.get(key, 0) + 1
         items.append(it)
     return {'updated': now, 'sources': report, 'items': items[:TOTAL]}

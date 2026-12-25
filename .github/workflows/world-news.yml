@@ -18,7 +18,7 @@ jobs:
       - name: 모으기
         run: |
           mkdir out
-          curl -fsSL "https://raw.githubusercontent.com/$GITHUB_REPOSITORY/world-news/world.json" -o prev.json || true
+          curl -fsSL "https://raw.githubusercontent.com/$GITHUB_REPOSITORY/refs/heads/world-news/world.json" -o prev.json || true
           python3 tools/world_news.py out/world.json --prev prev.json
       - name: world-news 가지에 올리기
         run: |

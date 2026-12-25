@@ -5,7 +5,7 @@
 //   ③ 지금 지구           지진(미국 지질조사국) · 태풍과 화산과 홍수(나사). 탭을 열 때 이 기기가 바로 받아 온다
 import { LAND } from './mapdata.js';
 
-const AUTO = 'https://raw.githubusercontent.com/fds33133-cell/fds33133-cell.github.io/world-news/world.json';
+const AUTO = 'https://raw.githubusercontent.com/fds33133-cell/fds33133-cell.github.io/refs/heads/world-news/world.json';
 const QUAKES = 'https://earthquake.usgs.gov/earthquakes/feed/v1.0/summary/4.5_day.geojson';
 const EVENTS = 'https://eonet.gsfc.nasa.gov/api/v3/events?status=open&days=7&category=severeStorms,volcanoes,floods';
 const PREF = 'tteul-gongbang-3d-v4:tab', FRESH = 10 * 60e3, STALE = 12 * 3600e3;
